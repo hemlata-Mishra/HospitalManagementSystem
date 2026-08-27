@@ -1,0 +1,1028 @@
+﻿@using HospitalManagementSystem.Models
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+
+@{
+    ViewData["Title"] = "LifeCare Hospital & Research Centre - Next-Gen Clinical Hub";
+
+    var departments = ViewData["Departments"] as List<string> ?? new List<string> {
+        "Cardiology", "Neurology", "Orthopedics", "Pediatrics", "Ophthalmology"
+    };
+
+    var doctors = ViewData["Doctors"] as List<Doctor> ?? new List<Doctor>();
+
+    // Session check for login guard
+    var userRole = HttpContextAccessor.HttpContext?.Session.GetString("UserRole");
+    bool isLoggedIn = !string.IsNullOrEmpty(userRole);
+}
+
+<!--=========================================================================
+      1. HERO STYLESHEET (LOCAL DOCTOR IMAGE & CLEAN CUTOUT)
+==========================================================================-->
+<style>
+    @@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,600;0,800;1,400;1,700&display=swap');
+
+    /* Hero Light Viewport Canvas */
+    .hero-light-viewport {
+        background: radial-gradient(circle at 85% 20%, #E8F5E9 0%, #F4FBF4 70%);
+        color: #081C15;
+        position: relative;
+        padding: 60px 0 130px;
+        overflow: hidden;
+    }
+
+    .badge-triage-light {
+        background: rgba(46, 125, 50, 0.12);
+        border: 1.5px solid #2E7D32;
+        color: #0E2A1A;
+        padding: 6px 16px;
+        border-radius: 30px;
+        font-weight: 700;
+        font-size: 0.82rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .hero-title-dark {
+        font-size: 3.1rem;
+        font-weight: 800;
+        line-height: 1.2;
+        letter-spacing: -0.5px;
+        color: #081C15;
+        margin-top: 14px;
+    }
+
+    .text-highlight-green {
+        color: #2E7D32;
+    }
+
+    .typewriter-hero-line {
+        font-style: italic;
+        font-weight: 700;
+        font-size: 1.25rem;
+        color: #2E7D32;
+        margin: 14px 0;
+        min-height: 34px;
+    }
+
+    /* Right Side Local Image Container - NO Border, NO Box, Clean Blend */
+    .hero-doctor-team-cutout {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        position: relative;
+        background: transparent !important;
+    }
+
+        .hero-doctor-team-cutout img {
+            width: 100%;
+            max-width: 580px;
+            height: auto;
+            border: none !important;
+            outline: none !important;
+            box-shadow: none !important;
+            border-radius: 0 !important;
+            background: transparent !important;
+            object-fit: contain;
+            transition: transform 0.4s ease;
+            mix-blend-mode: multiply;
+        }
+
+            .hero-doctor-team-cutout img:hover {
+                transform: scale(1.03);
+            }
+
+    /* Dark Emerald Curved Wave Divider at Hero Bottom */
+    .hero-wave-divider {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        overflow: hidden;
+        line-height: 0;
+    }
+
+        .hero-wave-divider svg {
+            position: relative;
+            display: block;
+            width: calc(100% + 1.3px);
+            height: 65px;
+        }
+
+        .hero-wave-divider .shape-fill {
+            fill: #081C15;
+        }
+
+    /* Clean 5-Item Symptom Triage Box Style */
+    .symptom-console-wrapper {
+        background: #FFFFFF;
+        border-radius: 20px;
+        padding: 28px;
+        box-shadow: 0 12px 35px rgba(8, 28, 21, 0.12);
+        border: 1.5px solid #C8E6C9;
+        margin-top: -45px;
+        position: relative;
+        z-index: 20;
+    }
+
+    .symptom-interactive-btn {
+        background: #F4FBF4;
+        border: 1.5px solid #C8E6C9;
+        border-radius: 14px;
+        padding: 12px 10px;
+        font-weight: 700;
+        font-size: 0.88rem;
+        color: #0E2A1A;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        text-align: center;
+        min-height: 80px;
+    }
+
+        .symptom-interactive-btn:hover, .symptom-interactive-btn.active {
+            background: #2E7D32;
+            color: #FFFFFF;
+            border-color: #2E7D32;
+            box-shadow: 0 8px 22px rgba(46, 125, 50, 0.35);
+            transform: translateY(-3px);
+        }
+
+        .symptom-interactive-btn .arrow-below {
+            font-size: 1.05rem;
+            line-height: 1;
+            transition: transform 0.25s ease;
+        }
+
+        .symptom-interactive-btn:hover .arrow-below {
+            transform: translateX(4px);
+        }
+
+    /* Professional 4-Card Auto-Slider Engine */
+    .doctor-carousel-viewport {
+        overflow: hidden;
+        position: relative;
+        width: 100%;
+    }
+
+    .doctor-carousel-track {
+        display: flex;
+        transition: transform 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+        width: 100%;
+    }
+
+    .doctor-card-wrapper {
+        flex: 0 0 25%;
+        max-width: 25%;
+        padding: 0 12px;
+        box-sizing: border-box;
+    }
+
+    @@media (max-width: 992px) {
+        .doctor-card-wrapper {
+            flex: 0 0 50%;
+            max-width: 50%;
+        }
+
+        .hero-title-dark {
+            font-size: 2.3rem;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .doctor-card-wrapper {
+            flex: 0 0 100%;
+            max-width: 100%;
+        }
+    }
+
+    .doctor-card-box {
+        background: #FFFFFF;
+        border-radius: 20px;
+        border: 1.5px solid #E2EFE2;
+        box-shadow: 0 10px 25px rgba(8, 28, 21, 0.06);
+        transition: all 0.35s ease;
+        height: 100%;
+        overflow: hidden;
+    }
+
+        .doctor-card-box:hover {
+            transform: translateY(-6px);
+            border-color: #2E7D32;
+            box-shadow: 0 18px 38px rgba(46, 125, 50, 0.22);
+        }
+
+    /* Clean Rectangle Portrait Image Frame */
+    .doctor-rect-frame {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        border-bottom: 1.5px solid #E2EFE2;
+    }
+
+    .facility-hd-card, .review-card-box, .counter-glass-card {
+        background: #FFFFFF;
+        border-radius: 20px;
+        border: 1.5px solid #E2EFE2;
+        box-shadow: 0 10px 25px rgba(8, 28, 21, 0.06);
+        transition: all 0.35s ease;
+        height: 100%;
+    }
+
+        .facility-hd-card:hover, .review-card-box:hover, .counter-glass-card:hover {
+            transform: translateY(-6px);
+            border-color: #2E7D32;
+            box-shadow: 0 18px 38px rgba(46, 125, 50, 0.2);
+        }
+
+    .facility-img-frame {
+        height: 185px;
+        overflow: hidden;
+        border-radius: 20px 20px 0 0;
+    }
+
+        .facility-img-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+    .facility-hd-card:hover .facility-img-frame img {
+        transform: scale(1.06);
+    }
+
+    .custom-accordion-card {
+        background: #FFFFFF;
+        border: 1.5px solid #C8E6C9;
+        border-radius: 16px;
+        margin-bottom: 12px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+    }
+
+        .custom-accordion-card:hover {
+            border-color: #4CAF50;
+            box-shadow: 0 8px 20px rgba(8, 28, 21, 0.06);
+        }
+
+    .custom-accordion-btn {
+        width: 100%;
+        text-align: left;
+        padding: 16px 20px;
+        background: transparent;
+        border: none;
+        font-weight: 700;
+        font-size: 0.98rem;
+        color: #081C15;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        cursor: pointer;
+    }
+
+        .custom-accordion-btn .accordion-icon-badge {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #E8F5E9;
+            color: #2E7D32;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.85rem;
+        }
+
+    .btn-emerald-glow {
+        background: linear-gradient(135deg, #2E7D32, #0E2A1A);
+        color: #FFFFFF !important;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 30px;
+        font-weight: 800;
+        font-size: 0.82rem;
+        box-shadow: 0 8px 22px rgba(46, 125, 50, 0.32);
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+    }
+
+        .btn-emerald-glow:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(46, 125, 50, 0.5);
+        }
+</style>
+
+<!--=========================================================================
+      2. HERO SECTION WITH LOCAL IMAGE (`~/Images/doctor.jpg`)
+==========================================================================-->
+<div class="hero-light-viewport">
+    <div class="container position-relative z-2">
+        <div class="row align-items-center gy-4">
+
+            <!-- LEFT CONTENT COLUMN -->
+            <div class="col-lg-6">
+                <div class="badge-triage-light mb-2" data-aos="fade-right">
+                    <span style="width:8px; height:8px; background:#00FF87; border-radius:50%; display:inline-block; box-shadow: 0 0 10px #00FF87;"></span>
+                    NABH Accredited Multi-Specialty Hospital
+                </div>
+
+                <h1 class="hero-title-dark" data-aos="fade-up">
+                    Get Medical Appointment <br /><span class="text-highlight-green">Easy And Fast</span>
+                </h1>
+
+                <!-- Typewriter Sub-headline Engine -->
+                <div class="typewriter-hero-line" data-aos="fade-up" data-aos-delay="100">
+                    We Take Care Of <span id="heroTypewriterTarget">24/7 ICU & Ventilator Operations</span>
+                </div>
+
+                <p class="text-muted fs-7 mb-4 fw-medium" style="max-width: 500px;" data-aos="fade-up" data-aos-delay="200">
+                    Experience India's premier digital healthcare portal. Seamlessly book OPD tokens, access paperless UHID medical records, and connect with senior clinical specialists.
+                </p>
+
+                <!-- Action Buttons -->
+                <div class="d-flex flex-wrap gap-3" data-aos="zoom-in" data-aos-delay="300">
+                    @if (isLoggedIn)
+                    {
+                        <button type="button" class="btn-emerald-glow py-3 px-4 fs-7" data-bs-toggle="modal" data-bs-target="#opdBookingModal">
+                            🎟️ Book Appointment <i class="fa-solid fa-arrow-right ms-1"></i>
+                        </button>
+                    }
+                    else
+                    {
+                        <a asp-controller="Account" asp-action="SignIn" class="btn-emerald-glow py-3 px-4 fs-7 text-decoration-none">
+                            🎟️ Book Appointment <i class="fa-solid fa-arrow-right ms-1"></i>
+                        </a>
+                    }
+                    <a href="tel:108" class="btn btn-outline-danger rounded-pill px-4 py-3 fw-bold fs-7 align-self-center bg-white shadow-sm">
+                        🚑 Emergency 108
+                    </a>
+                </div>
+            </div>
+
+            <!-- RIGHT SIDE LOCAL IMAGE CONTAINER -->
+            <div class="col-lg-6" data-aos="fade-left">
+                <div class="hero-doctor-team-cutout">
+                    <img src="~/Images/doctor.jpg" alt="LifeCare Specialist Doctors Team">
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- HIGH-TECH DARK FOREST CURVED WAVE DIVIDER -->
+    <div class="hero-wave-divider">
+        <svg data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none">
+            <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V0H0V27.35A600.21,600.21,0,0,0,321.39,56.44Z" class="shape-fill"></path>
+        </svg>
+    </div>
+</div>
+
+<!--=========================================================================
+      3. CLEAN 5-SPECIALTY SYMPTOM TRIAGE CONSOLE (HORIZONTAL ARROWS BELOW)
+==========================================================================-->
+<div class="container mb-5">
+    <div class="symptom-console-wrapper" data-aos="zoom-in">
+        <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3 mb-3">
+            <div>
+                <h5 class="m-0 fw-bold" style="color: #081C15;"><i class="fa-solid fa-stethoscope me-2 text-success"></i> Smart Symptom Triage Console</h5>
+                <small class="text-muted fs-8">Select symptom to filter live specialist doctors in real-time:</small>
+            </div>
+            <span class="badge bg-success-subtle text-success border px-3 py-2 rounded-pill fw-bold fs-8">Live AI Routing Active</span>
+        </div>
+
+        <div class="row g-3 row-cols-2 row-cols-md-3 row-cols-lg-5">
+            <div class="col"><button class="symptom-interactive-btn active w-100" onclick="filterDoctors('All', this)"><span>All Specialties</span><span class="arrow-below">→</span></button></div>
+            <div class="col"><button class="symptom-interactive-btn w-100" onclick="filterDoctors('Cardiology', this)"><span>❤️ Chest Pain</span><span class="arrow-below">→</span></button></div>
+            <div class="col"><button class="symptom-interactive-btn w-100" onclick="filterDoctors('Neurology', this)"><span>🧠 Headache</span><span class="arrow-below">→</span></button></div>
+            <div class="col"><button class="symptom-interactive-btn w-100" onclick="filterDoctors('Orthopedics', this)"><span>🦴 Joint Pain</span><span class="arrow-below">→</span></button></div>
+            <div class="col"><button class="symptom-interactive-btn w-100" onclick="filterDoctors('Pediatrics', this)"><span>👶 Child Fever</span><span class="arrow-below">→</span></button></div>
+        </div>
+    </div>
+</div>
+
+<!--=========================================================================
+            4. ABOUT OUR HOSPITAL & MODERN ACCORDION SYSTEM
+==========================================================================-->
+<section id="aboutSection" class="py-5">
+    <div class="container">
+        <div class="row align-items-center gy-4">
+
+            <!-- Left Side: Modern Glass Hospital Architecture Visual -->
+            <div class="col-lg-6" data-aos="fade-right">
+                <div class="position-relative rounded-4 overflow-hidden shadow-lg border border-3 border-white">
+                    <img src="https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?q=80&w=1000&auto=format&fit=crop" class="img-fluid w-100" style="height: 420px; object-fit: cover;" alt="LifeCare Modern Glass Hospital Facility">
+                    <div class="position-absolute bottom-0 start-0 w-100 p-3 bg-dark bg-opacity-75 text-white">
+                        <div class="d-flex justify-content-around text-center">
+                            <div><h4 class="m-0 text-success fw-bold">30+</h4><small>Years Legacy</small></div>
+                            <div class="vr"></div>
+                            <div><h4 class="m-0 text-success fw-bold">500+</h4><small>Active Beds</small></div>
+                            <div class="vr"></div>
+                            <div><h4 class="m-0 text-success fw-bold">45+</h4><small>ICU Wards</small></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Dark Green Titles & Modern Accordion Cards -->
+            <div class="col-lg-6" data-aos="fade-left">
+                <span class="badge bg-success-subtle border px-3 py-2 rounded-pill fw-bold" style="color: #081C15;">ABOUT LIFECARE RESEARCH CENTRE</span>
+
+                <h2 class="fw-bold mt-2 display-6" style="color: #081C15;">30+ Years of Clinical Excellence & Innovation</h2>
+
+                <p class="text-muted leading-relaxed fs-7 mb-4">
+                    LifeCare Hospital & Research Centre is an NABH & NABL accredited tertiary-care institution. Powered by AI-driven diagnostics, paperless UHID integrations, and world-class surgical suites, we deliver precision clinical care.
+                </p>
+
+                <!-- Modern Interactive Accordions with Plus / Minus -->
+                <div class="custom-accordion-card">
+                    <button class="custom-accordion-btn" type="button" data-bs-toggle="collapse" data-bs-target="#acc1">
+                        <span><i class="fa-solid fa-hospital me-2 text-success"></i> Modular HEPA-Filtered OTs & 3D Laparoscopy</span>
+                        <span class="accordion-icon-badge">−</span>
+                    </button>
+                    <div id="acc1" class="collapse show p-3 text-muted fs-7 border-top bg-light">
+                        Equipped with Class-100 laminar airflow, 4K 3D laparoscopic suites, HEPA air filtration, and 24/7 dedicated nurse attendant monitoring.
+                    </div>
+                </div>
+
+                <div class="custom-accordion-card">
+                    <button class="custom-accordion-btn collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#acc2">
+                        <span><i class="fa-solid fa-robot me-2 text-success"></i> AI-Automated Pathology & NABL Certified Labs</span>
+                        <span class="accordion-icon-badge">+</span>
+                    </button>
+                    <div id="acc2" class="collapse p-3 text-muted fs-7 border-top bg-light">
+                        Certified NABL diagnostic laboratories generate automated digital pathology reports within 2 hours direct to your UHID portal.
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!--=========================================================================
+            5. CLINICAL FACILITIES WITH HIGH-MATCH HD VISUALS
+==========================================================================-->
+<section id="facilitiesSection" class="py-5 bg-white">
+    <div class="container">
+
+        <div class="text-center max-w-700 mx-auto mb-5" data-aos="fade-up">
+            <span class="badge bg-success-subtle border px-3 py-2 rounded-pill fw-bold" style="color: #081C15;">WORLD-CLASS INFRASTRUCTURE</span>
+            <h2 class="fw-bold mt-2 display-6" style="color: #081C15;">Clinical Facilities & Care Units</h2>
+            <p class="text-muted fs-7">Equipped with cutting-edge medical technology for round-the-clock patient safety.</p>
+        </div>
+
+        <div class="row g-4">
+
+            <!-- Facility 1: ICU -->
+            <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="100">
+                <div class="facility-hd-card">
+                    <div class="facility-img-frame">
+                        <img src="https://images.unsplash.com/photo-1516549655169-df83a0774514?q=80&w=600&auto=format&fit=crop" alt="ICU Wards">
+                    </div>
+                    <div class="facility-body p-4">
+                        <div>
+                            <h5 class="fw-bold mb-2" style="color: #081C15;">ICU & Emergency Wards</h5>
+                            <p class="text-muted fs-7 mb-3">24/7 ventilator support, cardiac vitals monitoring, and emergency doctor response.</p>
+                        </div>
+                        @if (isLoggedIn)
+                        {
+                            <a href="#" class="text-success text-decoration-none fw-bold fs-7" data-bs-toggle="modal" data-bs-target="#opdBookingModal">Explore Unit <i class="fa-solid fa-arrow-right ms-1"></i></a>
+                        }
+                        else
+                        {
+                            <a asp-controller="Account" asp-action="SignIn" class="text-success text-decoration-none fw-bold fs-7">Login to Explore <i class="fa-solid fa-arrow-right ms-1"></i></a>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Facility 2: AMBULANCE -->
+            <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="200">
+                <div class="facility-hd-card">
+                    <div class="facility-img-frame">
+                        <img src="https://images.unsplash.com/photo-1587745416684-47953f16f02f?q=80&w=600&auto=format&fit=crop" alt="Advanced ICU Ambulance Vehicle">
+                    </div>
+                    <div class="facility-body p-4">
+                        <div>
+                            <h5 class="fw-bold mb-2" style="color: #081C15;">Advanced Mobile ICU Ambulances</h5>
+                            <p class="text-muted fs-7 mb-3">High-tech mobile ICU emergency units equipped with GPS tracking and &lt;10 min response.</p>
+                        </div>
+                        <a href="tel:108" class="text-danger text-decoration-none fw-bold fs-7">Call 108 Emergency <i class="fa-solid fa-arrow-right ms-1"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Facility 3: PRIVATE WARD -->
+            <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="300">
+                <div class="facility-hd-card">
+                    <div class="facility-img-frame">
+                        <img src="https://images.unsplash.com/photo-1586773860418-d37222d8fce3?q=80&w=600&auto=format&fit=crop" alt="Deluxe Private Ward Room">
+                    </div>
+                    <div class="facility-body p-4">
+                        <div>
+                            <h5 class="fw-bold mb-2" style="color: #081C15;">Private Deluxe Suites</h5>
+                            <p class="text-muted fs-7 mb-3">Luxury air-conditioned rooms with attendant couches, smart monitors, and nurse calls.</p>
+                        </div>
+                        @if (isLoggedIn)
+                        {
+                            <a href="#" class="text-success text-decoration-none fw-bold fs-7" data-bs-toggle="modal" data-bs-target="#opdBookingModal">View Bed Matrix <i class="fa-solid fa-arrow-right ms-1"></i></a>
+                        }
+                        else
+                        {
+                            <a asp-controller="Account" asp-action="SignIn" class="text-success text-decoration-none fw-bold fs-7">Login to View <i class="fa-solid fa-arrow-right ms-1"></i></a>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Facility 4: Robotic OT -->
+            <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="400">
+                <div class="facility-hd-card">
+                    <div class="facility-img-frame">
+                        <img src="https://images.unsplash.com/photo-1551076805-e1869033e561?q=80&w=600&auto=format&fit=crop" alt="Robotic OT">
+                    </div>
+                    <div class="facility-body p-4">
+                        <div>
+                            <h5 class="fw-bold mb-2" style="color: #081C15;">Robotic Operation Theatre</h5>
+                            <p class="text-muted fs-7 mb-3">Ultra-sterile laminar airflow OTs equipped with 3D 4K laparoscopic suites.</p>
+                        </div>
+                        @if (isLoggedIn)
+                        {
+                            <a href="#" class="text-success text-decoration-none fw-bold fs-7" data-bs-toggle="modal" data-bs-target="#opdBookingModal">Explore Robotic OT <i class="fa-solid fa-arrow-right ms-1"></i></a>
+                        }
+                        else
+                        {
+                            <a asp-controller="Account" asp-action="SignIn" class="text-success text-decoration-none fw-bold fs-7">Login to Explore <i class="fa-solid fa-arrow-right ms-1"></i></a>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Facility 5: Pathology Lab -->
+            <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="500">
+                <div class="facility-hd-card">
+                    <div class="facility-img-frame">
+                        <img src="https://images.unsplash.com/photo-1579154204601-01588f351e67?q=80&w=600&auto=format&fit=crop" alt="AI Pathology Lab Setup">
+                    </div>
+                    <div class="facility-body p-4">
+                        <div>
+                            <h5 class="fw-bold mb-2" style="color: #081C15;">AI Automated Pathology Lab</h5>
+                            <p class="text-muted fs-7 mb-3">NABL certified lab reports delivered straight to your UHID portal in 2 hours.</p>
+                        </div>
+                        @if (isLoggedIn)
+                        {
+                            <a href="#" class="text-success text-decoration-none fw-bold fs-7" data-bs-toggle="modal" data-bs-target="#opdBookingModal">Book Diagnostic Test <i class="fa-solid fa-arrow-right ms-1"></i></a>
+                        }
+                        else
+                        {
+                            <a asp-controller="Account" asp-action="SignIn" class="text-success text-decoration-none fw-bold fs-7">Login to Book <i class="fa-solid fa-arrow-right ms-1"></i></a>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Facility 6: Pharmacy -->
+            <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="600">
+                <div class="facility-hd-card">
+                    <div class="facility-img-frame">
+                        <img src="https://images.unsplash.com/photo-1587854692152-cbe660dbde88?q=80&w=600&auto=format&fit=crop" alt="24/7 Pharmacy">
+                    </div>
+                    <div class="facility-body p-4">
+                        <div>
+                            <h5 class="fw-bold mb-2" style="color: #081C15;">24/7 In-House Pharmacy</h5>
+                            <p class="text-muted fs-7 mb-3">100% genuine prescribed medicines with express room delivery for IPD patients.</p>
+                        </div>
+                        @if (isLoggedIn)
+                        {
+                            <a href="#" class="text-success text-decoration-none fw-bold fs-7" data-bs-toggle="modal" data-bs-target="#opdBookingModal">Order Medicines <i class="fa-solid fa-arrow-right ms-1"></i></a>
+                        }
+                        else
+                        {
+                            <a asp-controller="Account" asp-action="SignIn" class="text-success text-decoration-none fw-bold fs-7">Login to Order <i class="fa-solid fa-arrow-right ms-1"></i></a>
+                        }
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</section>
+
+<!--=========================================================================
+            6. PROFESSIONAL 4-CARD INFINITE AUTO-SLIDER DOCTORS DIRECTORY
+==========================================================================-->
+<section id="doctorsGridSection" class="py-5">
+    <div class="container">
+
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4" data-aos="fade-up">
+            <div>
+                <span class="badge bg-success-subtle border px-3 py-2 rounded-pill fw-bold" style="color: #081C15;">SENIOR CONSULTANTS DIRECTORY</span>
+                <h2 class="fw-bold mt-1 display-6" style="color: #081C15;">Meet Our Specialist Doctors</h2>
+            </div>
+            <div class="d-flex gap-2 align-items-center mt-2 mt-md-0">
+                <span class="badge bg-success text-white px-2 py-1 fs-8"><i class="fa-solid fa-sync fa-spin me-1"></i> Live DB Auto-Slide Active (4s)</span>
+            </div>
+        </div>
+
+        <!-- Carousel Viewport Wrapper -->
+        <div class="doctor-carousel-viewport">
+            <div class="doctor-carousel-track" id="doctorSliderTrack">
+                @if (doctors != null && doctors.Any())
+                {
+                    foreach (var doc in doctors)
+                    {
+                        <div class="doctor-card-wrapper" data-dept="@doc.Department">
+                            <div class="doctor-card-box text-center">
+                                <!-- Rectangle Portrait Image -->
+                                <img src="@(!string.IsNullOrEmpty(doc.ImageUrl) ? doc.ImageUrl : "https://images.unsplash.com/photo-1622253692010-333f2da6031d?q=80&w=400&auto=format&fit=crop")" class="doctor-rect-frame" alt="@doc.FullName" onerror="this.src='https://images.unsplash.com/photo-1537368910025-700350fe46c7?q=80&w=400&auto=format&fit=crop'">
+
+                                <div class="p-4">
+                                    <h5 class="fw-bold m-0" style="color: #081C15;">@doc.FullName</h5>
+                                    <span class="badge bg-success-subtle text-success border my-2">@doc.Department</span>
+                                    <p class="text-muted fs-7 mb-2">@doc.Qualification</p>
+                                    <div class="bg-light p-2 rounded-3 fs-7 mb-3 border">
+                                        <strong>Fee:</strong> ₹@doc.ConsultationFee | <span class="text-success fw-bold">🟢 Active</span>
+                                    </div>
+
+                                    <!-- Dual Professional Action Buttons -->
+                                    <div class="d-flex gap-2">
+                                        <a asp-controller="Home" asp-action="Doctors" asp-route-id="@doc.DoctorId" class="btn btn-outline-success rounded-pill w-50 py-2 fw-bold fs-8 d-flex align-items-center justify-content-center gap-1">
+                                            <i class="fa-solid fa-user-doctor"></i> View Profile
+                                        </a>
+                                        @if (isLoggedIn)
+                                        {
+                                            <button type="button" class="btn-emerald-glow w-50 py-2 fs-8" data-bs-toggle="modal" data-bs-target="#opdBookingModal" onclick="preselectDoctor('@doc.DoctorId', '@doc.Department')">
+                                                Book Slot
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <a asp-controller="Account" asp-action="SignIn" class="btn-emerald-glow w-50 py-2 fs-8 text-decoration-none">
+                                                Book Slot
+                                            </a>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+
+        <!-- No Doctor Available Warning Banner -->
+        <div id="noDoctorBanner" class="text-center p-5 rounded-4 bg-white border border-warning my-3 d-none shadow-sm">
+            <div class="fs-1 text-warning mb-2"><i class="fa-solid fa-user-slash"></i></div>
+            <h4 class="fw-bold text-dark">No Available Specialist Doctor</h4>
+            <p class="text-muted fs-7 mb-3">No consultant is currently assigned under this department in the live DB feed.</p>
+            <a href="tel:108" class="btn btn-danger fw-bold rounded-pill px-4"><i class="fa-solid fa-phone-volume me-1"></i> Call Emergency 108 Triage</a>
+        </div>
+
+    </div>
+</section>
+
+<!--=========================================================================
+            7. ANIMATED REAL-TIME METRICS COMMAND CENTER
+==========================================================================-->
+<section class="py-5 bg-white border-top border-bottom">
+    <div class="container">
+
+        <div class="text-center max-w-700 mx-auto mb-5" data-aos="fade-up">
+            <span class="badge bg-success-subtle border px-3 py-2 rounded-pill fw-bold" style="color: #081C15;">REAL-TIME CLINICAL TRACKER</span>
+            <h2 class="fw-bold mt-2 display-6" style="color: #081C15;">Live Hospital Metrics & Quality Index</h2>
+            <p class="text-muted fs-7">Direct telemetry synchronization with LifeCare central ICU & clinical queue databases.</p>
+        </div>
+
+        <div class="row g-4">
+
+            <!-- Metric 1: ICU Beds -->
+            <div class="col-6 col-lg-3" data-aos="zoom-in" data-aos-delay="100">
+                <div class="counter-glass-card text-center p-4">
+                    <div class="d-flex align-items-center justify-content-center gap-2 mb-2">
+                        <span style="width:8px; height:8px; background:#00FF87; border-radius:50%; display:inline-block; box-shadow: 0 0 10px #00FF87;"></span>
+                        <small class="text-success fw-bold">Live Vacancy</small>
+                    </div>
+                    <h1 class="fw-bold display-4 m-0 count-up-num" style="color: #2E7D32;" data-target="12">0</h1>
+                    <p class="fw-bold text-dark m-0 mt-2 fs-7">Active ICU Ventilator Beds</p>
+                </div> 
+            </div>
+
+            <!-- Metric 2: Doctors -->
+            <div class="col-6 col-lg-3" data-aos="zoom-in" data-aos-delay="200">
+                <div class="counter-glass-card text-center p-4">
+                    <small class="text-success fw-bold mb-2 d-block">🟢 In-Clinic Now</small>
+                    <h1 class="fw-bold display-4 m-0 count-up-num" style="color: #2E7D32;" data-target="45">0</h1>
+                    <p class="fw-bold text-dark m-0 mt-2 fs-7">Senior Consultants Available</p>
+                </div>
+            </div>
+
+            <!-- Metric 3: Surgeries -->
+            <div class="col-6 col-lg-3" data-aos="zoom-in" data-aos-delay="300">
+                <div class="counter-glass-card text-center p-4">
+                    <small class="text-success fw-bold mb-2 d-block">📊 2026 Record</small>
+                    <h1 class="fw-bold display-4 m-0 count-up-num" style="color: #2E7D32;" data-target="5000">0</h1>
+                    <p class="fw-bold text-dark m-0 mt-2 fs-7">Robotic & Minimal Surgeries</p>
+                </div>
+            </div>
+
+            <!-- Metric 4: Safety Score -->
+            <div class="col-6 col-lg-3" data-aos="zoom-in" data-aos-delay="400">
+                <div class="counter-glass-card text-center p-4">
+                    <small class="text-success fw-bold mb-2 d-block">🏆 NABH High Score</small>
+                    <h1 class="fw-bold display-4 m-0 count-up-num" style="color: #2E7D32;" data-target="99">0</h1>
+                    <p class="fw-bold text-dark m-0 mt-2 fs-7">Patient Safety Index %</p>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</section>
+
+<!--=========================================================================
+            8. PATIENT REVIEWS & TESTIMONIALS
+==========================================================================-->
+<section class="py-5">
+    <div class="container">
+
+        <div class="text-center max-w-700 mx-auto mb-5" data-aos="fade-up">
+            <span class="badge bg-success-subtle border px-3 py-2 rounded-pill fw-bold" style="color: #081C15;">PATIENT REVIEWS</span>
+            <h2 class="fw-bold mt-2 display-6" style="color: #081C15;">Stories of Healing & Trust</h2>
+            <p class="text-muted fs-7">Real feedback from verified patients treated at LifeCare Hospital & Research Centre.</p>
+        </div>
+
+        <div class="row g-4">
+
+            <!-- Review 1 -->
+            <div class="col-md-6" data-aos="fade-up" data-aos-delay="100">
+                <div class="review-card-box p-4">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=150&auto=format&fit=crop" class="avatar-circle-frame m-0" style="width: 55px; height: 55px;" alt="Rajesh Kumar">
+                        <div>
+                            <h6 class="fw-bold m-0" style="color: #081C15;">Rajesh Kumar</h6>
+                            <small class="text-muted">📍 Sector-62 Noida | <span class="text-success fw-bold">Verified Patient (UHID-00412)</span></small>
+                        </div>
+                    </div>
+                    <div class="text-warning mb-2 fs-7">
+                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                    </div>
+                    <p class="text-muted fs-7 m-0 leading-relaxed">
+                        "The ICU care provided to my mother during her cardiac treatment was extraordinary. Dr. Sharma and the nursing staff were supportive and available round-the-clock."
+                    </p>
+                </div>
+            </div>
+
+            <!-- Review 2 -->
+            <div class="col-md-6" data-aos="fade-up" data-aos-delay="200">
+                <div class="review-card-box p-4">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=150&auto=format&fit=crop" class="avatar-circle-frame m-0" style="width: 55px; height: 55px;" alt="Sunita Sharma">
+                        <div>
+                            <h6 class="fw-bold m-0" style="color: #081C15;">Sunita Sharma</h6>
+                            <small class="text-muted">📍 Delhi | <span class="text-success fw-bold">Verified Patient (UHID-00891)</span></small>
+                        </div>
+                    </div>
+                    <div class="text-warning mb-2 fs-7">
+                        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                    </div>
+                    <p class="text-muted fs-7 m-0 leading-relaxed">
+                        "Generating an online OPD token saved my waiting time at the clinic. The deluxe private rooms were clean and the in-house pharmacy delivered medicines straight to our room."
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</section>
+
+<!--=========================================================================
+            9. SLEEK OPD TOKEN GENERATOR MODAL DRAWER
+==========================================================================-->
+@if (isLoggedIn)
+{
+    <div class="modal fade" id="opdBookingModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 rounded-4 shadow-lg overflow-hidden">
+                <div class="modal-header text-white p-4" style="background: linear-gradient(135deg, #0E2A1A, #2E7D32);">
+                    <div>
+                        <h4 class="modal-title fw-bold m-0">🎟️ Digital OPD Token Engine</h4>
+                        <small class="text-white-50">Instant Patient Queue Pass Generator</small>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4 bg-light">
+                    <form id="modalQuickBookingForm" asp-controller="Appointments" asp-action="Book" method="post">
+                        @Html.AntiForgeryToken()
+                        <div class="mb-3">
+                            <label class="form-label fw-bold fs-7 text-secondary">Clinical Department</label>
+                            <select class="form-select rounded-3 fs-7" id="modalDepartmentSelect" name="DepartmentId" required>
+                                <option value="" selected disabled>Select Department...</option>
+                                @foreach (var dept in departments)
+                                {
+                                    <option value="@dept">@dept</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold fs-7 text-secondary">Consultant Specialist</label>
+                            <select class="form-select rounded-3 fs-7" id="modalDoctorSelect" name="DoctorId" required>
+                                <option value="" selected disabled>Select Doctor...</option>
+                                @foreach (var doc in doctors)
+                                {
+                                    <option value="@doc.DoctorId" data-dept="@doc.Department">@doc.FullName (@doc.Department)</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-bold fs-7 text-secondary">Appointment Date</label>
+                            <input type="date" class="form-control rounded-3 fs-7" name="AppointmentDate" value="@DateTime.Today.ToString("yyyy-MM-dd")" min="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                        </div>
+                        <button type="submit" class="btn-emerald-glow w-100 justify-content-center py-3 fs-6">
+                            GENERATE DIGITAL OPD PASS
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<!--=========================================================================
+            10. COMPLETE SCRIPT ENGINE
+==========================================================================-->
+@section Scripts {
+    <script>
+        // 1. Hero Typewriter Engine
+        document.addEventListener("DOMContentLoaded", function () {
+            const slogans = [
+                "24/7 ICU & Ventilator Operations",
+                "Paperless Digital UHID Records",
+                "Robotic & Minimal Invasive Surgeries",
+                "AI Automated Pathology Diagnostics"
+            ];
+            let sloganIndex = 0, charIndex = 0, isDeleting = false;
+            const targetElement = document.getElementById("heroTypewriterTarget");
+
+            function typeSlogan() {
+                if (!targetElement) return;
+                const current = slogans[sloganIndex];
+
+                if (isDeleting) {
+                    targetElement.textContent = current.substring(0, charIndex - 1);
+                    charIndex--;
+                } else {
+                    targetElement.textContent = current.substring(0, charIndex + 1);
+                    charIndex++;
+                }
+
+                let speed = isDeleting ? 35 : 75;
+
+                if (!isDeleting && charIndex === current.length) {
+                    speed = 2200;
+                    isDeleting = true;
+                } else if (isDeleting && charIndex === 0) {
+                    isDeleting = false;
+                    sloganIndex = (sloganIndex + 1) % slogans.length;
+                    speed = 400;
+                }
+                setTimeout(typeSlogan, speed);
+            }
+            typeSlogan();
+        });
+
+        // 2. Professional 4-Card Infinite Auto-Slider Engine
+        let sliderInterval = null;
+        let currentSlideIndex = 0;
+
+        function startDoctorAutoSlider() {
+            stopDoctorAutoSlider();
+            sliderInterval = setInterval(() => {
+                const track = document.getElementById('doctorSliderTrack');
+                if (!track) return;
+
+                const visibleCards = Array.from(track.children).filter(card => card.style.display !== 'none');
+                if (visibleCards.length <= 4) return;
+
+                currentSlideIndex++;
+                if (currentSlideIndex > visibleCards.length - 4) {
+                    currentSlideIndex = 0;
+                }
+
+                const cardWidthPercentage = 25;
+                track.style.transform = `translateX(-${currentSlideIndex * cardWidthPercentage}%)`;
+            }, 4000);
+        }
+
+        function stopDoctorAutoSlider() {
+            if (sliderInterval) clearInterval(sliderInterval);
+        }
+
+        // 3. Smart Symptom Filter with Fallback Banner
+        function filterDoctors(department, btnElement) {
+            const btns = document.querySelectorAll('.symptom-interactive-btn');
+            btns.forEach(b => b.classList.remove('active'));
+            btnElement.classList.add('active');
+
+            const doctorSection = document.getElementById('doctorsGridSection');
+            if (doctorSection) {
+                doctorSection.scrollIntoView({ behavior: 'smooth' });
+            }
+
+            const track = document.getElementById('doctorSliderTrack');
+            const noDoctorBanner = document.getElementById('noDoctorBanner');
+            const cards = document.querySelectorAll('.doctor-card-wrapper');
+            let matchCount = 0;
+
+            cards.forEach(card => {
+                const cardDept = card.getAttribute('data-dept');
+                if (department === 'All' || cardDept === department) {
+                    card.style.display = 'block';
+                    matchCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            currentSlideIndex = 0;
+            if (track) track.style.transform = 'translateX(0px)';
+
+            if (matchCount === 0) {
+                if (noDoctorBanner) noDoctorBanner.classList.remove('d-none');
+                if (track) track.classList.add('d-none');
+                stopDoctorAutoSlider();
+            } else {
+                if (noDoctorBanner) noDoctorBanner.classList.add('d-none');
+                if (track) track.classList.remove('d-none');
+
+                if (department === 'All' && matchCount > 4) {
+                    startDoctorAutoSlider();
+                } else {
+                    stopDoctorAutoSlider();
+                }
+            }
+
+            const modalDeptSelect = document.getElementById('modalDepartmentSelect');
+            if (modalDeptSelect && department !== 'All') {
+                modalDeptSelect.value = department;
+            }
+        }
+
+        // 4. Count-Up Animation Engine for Metrics & Slider Initialization
+        document.addEventListener("DOMContentLoaded", function () {
+            startDoctorAutoSlider();
+
+            const counters = document.querySelectorAll('.count-up-num');
+            let animated = false;
+
+            const startCount = (counter) => {
+                const target = +counter.getAttribute('data-target');
+                let count = 0;
+                const duration = 2000;
+                const stepTime = Math.abs(Math.floor(duration / target));
+
+                const timer = setInterval(() => {
+                    count += 1;
+                    counter.innerText = count + (target === 45 || target === 5000 ? '+' : target === 99 ? '%' : '');
+                    if (count >= target) {
+                        counter.innerText = target + (target === 45 || target === 5000 ? '+' : target === 99 ? '%' : '');
+                        clearInterval(timer);
+                    }
+                }, Math.max(stepTime, 10));
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting && !animated) {
+                        counters.forEach(counter => startCount(counter));
+                        animated = true;
+                    }
+                });
+            }, { threshold: 0.5 });
+
+            const metricSection = document.querySelector('.counter-glass-card');
+            if (metricSection) {
+                observer.observe(metricSection);
+            }
+        });
+
+        // 5. Preselect Doctor Helper for Modal Drawer
+        function preselectDoctor(doctorId, department) {
+            const modalDeptSelect = document.getElementById('modalDepartmentSelect');
+            const modalDocSelect = document.getElementById('modalDoctorSelect');
+            if (modalDeptSelect) modalDeptSelect.value = department;
+            if (modalDocSelect) modalDocSelect.value = doctorId;
+        }
+    </script>
+}

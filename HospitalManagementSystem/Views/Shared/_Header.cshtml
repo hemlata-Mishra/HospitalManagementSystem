@@ -1,0 +1,556 @@
+﻿@using Microsoft.AspNetCore.Http
+@using Microsoft.EntityFrameworkCore
+@inject HospitalManagementSystem.Data.ApplicationDbContext _db
+
+@{
+    var userRole = Context.Session.GetString("RoleName") ?? Context.Session.GetString("UserRole") ?? "Guest";
+    var username = Context.Session.GetString("Username");
+    int? sessionUserId = Context.Session.GetInt32("UserId");
+    var fullName = Context.Session.GetString("FullName") ?? username ?? "User";
+    var currentAction = ViewContext.RouteData.Values["Action"]?.ToString() ?? "";
+    var currentController = ViewContext.RouteData.Values["Controller"]?.ToString() ?? "";
+
+    // 100% Bulletproof Error-Free Doctor Image Resolver
+    string doctorImg = "";
+    if (userRole == "Doctor")
+    {
+        HospitalManagementSystem.Models.Doctor? doc = null;
+
+        if (sessionUserId.HasValue && sessionUserId.Value > 0)
+        {
+            doc = _db.Doctors.FirstOrDefault(d => d.UserId == sessionUserId.Value);
+        }
+
+        if (doc == null && !string.IsNullOrEmpty(username))
+        {
+            doc = _db.Doctors
+                .Include(d => d.User)
+                .FirstOrDefault(d => d.User != null && (d.User.Username == username || d.User.Email == username));
+        }
+
+        if (doc == null && !string.IsNullOrEmpty(fullName))
+        {
+            doc = _db.Doctors.FirstOrDefault(d => d.FullName == fullName || d.FullName.Contains(fullName) || fullName.Contains(d.FullName));
+        }
+
+        if (doc != null && !string.IsNullOrEmpty(doc.ImageUrl))
+        {
+            string rawPath = doc.ImageUrl.Trim();
+            // Prevent 404 by ignoring missing default paths
+            if (!rawPath.Contains("default-doctor.png", StringComparison.OrdinalIgnoreCase))
+            {
+                rawPath = rawPath.Replace("/images/", "/Images/", StringComparison.OrdinalIgnoreCase);
+                rawPath = rawPath.Replace("images/", "Images/", StringComparison.OrdinalIgnoreCase);
+                doctorImg = rawPath.StartsWith("/") ? rawPath : "/" + rawPath;
+            }
+        }
+    }
+}
+
+<style>
+    /* Global Header Utility Styles */
+    .hover-emerald:hover, .nav-link.active {
+        color: #81C784 !important;
+        transition: color 0.2s ease;
+    }
+
+    .hover-emerald-bg:hover {
+        background-color: rgba(46, 125, 50, 0.25) !important;
+        color: #81C784 !important;
+    }
+
+    .hover-danger-bg:hover {
+        background-color: rgba(220, 53, 69, 0.25) !important;
+        color: #ff6b6b !important;
+    }
+
+    .text-mint {
+        color: #81C784 !important;
+    }
+
+    .fs-8 {
+        font-size: 0.85rem !important;
+    }
+
+    .fs-9 {
+        font-size: 0.75rem !important;
+    }
+
+    /* DROPDOWN MENU OVERRIDE FOR PERFECT CLICK/HOVER ACTION */
+    .user-profile-dropdown .dropdown-menu {
+        margin-top: 10px !important;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6) !important;
+    }
+
+    .user-profile-dropdown:hover .dropdown-menu {
+        display: block !important;
+    }
+</style>
+
+<!--=========================================================================
+      ULTRA-PREMIUM ENTERPRISE GLASSMORPHIC HEADER MODULE (PATIENT & STAFF ADAPTIVE)
+==========================================================================-->
+<header id="lifecareHeader" class="universal-header sticky-top z-1040">
+
+    <!-- 1. TOP EMERGENCY & UTILITY TELEMETRY STRIP -->
+    <div class="top-utility-bar" style="background: #051610; border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding: 6px 0; font-size: 0.82rem;">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+
+                <!-- Left Utilities: Triage Pulse, Hotline & Location -->
+                <div class="d-flex align-items-center gap-3">
+                    <span class="d-none d-sm-inline-flex align-items-center gap-2 text-mint fw-bold">
+                        <span class="live-triage-pulse" style="width: 8px; height: 8px; background-color: #00FF87; border-radius: 50%; box-shadow: 0 0 10px #00FF87; display: inline-block;"></span>
+                        24/7 Clinical Triage Active
+                    </span>
+                    <span class="text-white-50 d-none d-md-inline">|</span>
+                    <a href="tel:108" class="text-danger fw-bold text-decoration-none d-inline-flex align-items-center gap-1">
+                        <i class="fa-solid fa-truck-medical"></i> Emergency 108
+                    </a>
+                    <span class="text-white-50 d-none d-md-inline">|</span>
+                    <a href="tel:+919876543210" class="text-white-50 text-decoration-none d-none d-md-inline-flex align-items-center gap-1">
+                        <i class="fa-solid fa-phone-volume text-success"></i> +91 98765-43210
+                    </a>
+                </div>
+
+                <!-- Right Utilities: Location & Real-Name Profile / Staff Portal -->
+                <div class="d-flex align-items-center gap-3">
+                    <div class="text-white-50 d-none d-lg-inline-flex align-items-center gap-1">
+                        <i class="fa-solid fa-location-dot text-success me-1"></i> Sector-62, Noida
+                    </div>
+
+                    @if (username != null)
+                    {
+                        <!-- NOTIFICATION BELL ICON -->
+                        <div class="position-relative cursor-pointer px-2 text-white-50 hover-emerald" title="Notifications">
+                            <i class="fa-solid fa-bell fs-7"></i>
+                            <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-dark rounded-circle" style="width: 7px; height: 7px;"></span>
+                        </div>
+
+                        <!-- PROFESSIONAL REAL-NAME PROFILE DROPDOWN -->
+                        <div class="dropdown user-profile-dropdown position-relative">
+                            <button class="d-flex align-items-center gap-2 text-decoration-none dropdown-toggle text-white p-1 rounded-pill bg-dark bg-opacity-60 border border-success border-opacity-30 px-3 py-1 shadow-none" type="button" id="userMenuButton" data-bs-toggle="dropdown" aria-expanded="false" style="background: transparent; outline: none;">
+                                <div class="position-relative">
+                                    @if (userRole == "Doctor" && !string.IsNullOrEmpty(doctorImg))
+                                    {
+                                        <img src="@doctorImg" alt="Doctor Profile" class="rounded-circle shadow-sm" style="width: 28px; height: 28px; object-fit: cover;" />
+                                    }
+                                    else
+                                    {
+                                        <div class="profile-avatar-circle bg-success text-white fw-bold d-flex align-items-center justify-content-center shadow-sm" style="width: 28px; height: 28px; border-radius: 50%; font-size: 0.8rem;">
+                                            @(!string.IsNullOrEmpty(fullName) ? fullName.Substring(0, 1).ToUpper() : "D")
+                                        </div>
+                                    }
+                                    <span class="position-absolute bottom-0 end-0 bg-success border border-dark rounded-circle" style="width: 8px; height: 8px;"></span>
+                                </div>
+                                <div class="d-none d-sm-flex flex-column text-start" style="line-height: 1.1;">
+                                    <span class="fw-bold text-white fs-8">@fullName</span>
+                                    <span class="text-mint fw-semibold" style="font-size: 0.65rem; letter-spacing: 0.5px;">@userRole Portal</span>
+                                </div>
+                                <i class="fa-solid fa-chevron-down text-white-50 fs-9 ms-1"></i>
+                            </button>
+
+                            <!-- DROPDOWN OPTIONS LIST -->
+                            <ul class="dropdown-menu dropdown-menu-end shadow-lg border-success border-opacity-25 mt-2 py-2" aria-labelledby="userMenuButton" style="background: #0A2417; min-width: 240px; border-radius: 14px; z-index: 9999;">
+                                <li class="px-3 py-2 border-bottom border-success border-opacity-25 mb-1">
+                                    <span class="d-block text-white-50 fs-9">Signed in as</span>
+                                    <span class="fw-bold text-mint fs-8">@@@username</span>
+                                </li>
+
+                                @if (userRole == "Admin")
+                                {
+                                    <li>
+                                        <a class="dropdown-item text-white fs-8 py-2 d-flex align-items-center gap-2 hover-emerald-bg" asp-controller="Admin" asp-action="Index">
+                                            <i class="fa-solid fa-chart-pie text-success"></i> Executive Admin Dashboard
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item text-white fs-8 py-2 d-flex align-items-center gap-2 hover-emerald-bg" asp-controller="Admin" asp-action="Reports">
+                                            <i class="fa-solid fa-chart-line text-success"></i> Analytics & Reports
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item text-white fs-8 py-2 d-flex align-items-center gap-2 hover-emerald-bg" asp-controller="Admin" asp-action="ManageRoles">
+                                            <i class="fa-solid fa-shield-halved text-success"></i> Roles & Security Access
+                                        </a>
+                                    </li>
+                                }
+                                else if (userRole == "Doctor")
+                                {
+                                    <li>
+                                        <a class="dropdown-item text-white fs-8 py-2 d-flex align-items-center gap-2 hover-emerald-bg" asp-controller="Doctor" asp-action="Index">
+                                            <i class="fa-solid fa-user-doctor text-success"></i> Doctor Command Center
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item text-white fs-8 py-2 d-flex align-items-center gap-2 hover-emerald-bg" asp-controller="Doctor" asp-action="OPDDesk">
+                                            <i class="fa-solid fa-stethoscope text-success"></i> OPD Clinical Desk
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item text-white fs-8 py-2 d-flex align-items-center gap-2 hover-emerald-bg" asp-controller="Doctor" asp-action="Schedule">
+                                            <i class="fa-regular fa-calendar-days text-success"></i> My Schedule & Timetable
+                                        </a>
+                                    </li>
+                                }
+                                else if (userRole == "Pharmacist")
+                                {
+                                    <li>
+                                        <a class="dropdown-item text-white fs-8 py-2 d-flex align-items-center gap-2 hover-emerald-bg" asp-controller="Pharmacy" asp-action="Inventory">
+                                            <i class="fa-solid fa-pills text-success"></i> Pharmacy Inventory
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item text-white fs-8 py-2 d-flex align-items-center gap-2 hover-emerald-bg" asp-controller="Pharmacy" asp-action="Index">
+                                            <i class="fa-solid fa-chart-pie text-success"></i> Pharmacy Dashboard
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item text-white fs-8 py-2 d-flex align-items-center gap-2 hover-emerald-bg" asp-controller="Pharmacy" asp-action="POSBilling">
+                                            <i class="fa-solid fa-cash-register text-success"></i> POS Billing Counter
+                                        </a>
+                                    </li>
+                                }
+                                else if (userRole == "LabTechnician")
+                                {
+                                    <li>
+                                        <a class="dropdown-item text-white fs-8 py-2 d-flex align-items-center gap-2 hover-emerald-bg" asp-controller="Laboratory" asp-action="Index">
+                                            <i class="fa-solid fa-microscope text-success"></i> Laboratory Dashboard
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item text-white fs-8 py-2 d-flex align-items-center gap-2 hover-emerald-bg" asp-controller="Laboratory" asp-action="Reports">
+                                            <i class="fa-solid fa-file-medical text-success"></i> Diagnostic Reports Registry
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item text-white fs-8 py-2 d-flex align-items-center gap-2 hover-emerald-bg" asp-controller="Laboratory" asp-action="AddTest">
+                                            <i class="fa-solid fa-folder-plus text-success"></i> Add New Test
+                                        </a>
+                                    </li>
+                                }
+                                else if (userRole == "Nurse")
+                                {
+                                    <li>
+                                        <a class="dropdown-item text-white fs-8 py-2 d-flex align-items-center gap-2 hover-emerald-bg" asp-controller="Nursing" asp-action="Index">
+                                            <i class="fa-solid fa-user-nurse text-success"></i> Nursing Clinical Dashboard
+                                        </a>
+                                    </li>
+                                }
+                                else if (userRole == "Patient")
+                                {
+                                    <li>
+                                        <a class="dropdown-item text-white fs-8 py-2 d-flex align-items-center gap-2 hover-emerald-bg" asp-controller="Patient" asp-action="Index">
+                                            <i class="fa-solid fa-chart-line text-success"></i> My Patient Dashboard
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item text-white fs-8 py-2 d-flex align-items-center gap-2 hover-emerald-bg" asp-controller="Patient" asp-action="History">
+                                            <i class="fa-solid fa-file-medical text-success"></i> Medical Prescriptions & Reports
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item text-white fs-8 py-2 d-flex align-items-center gap-2 hover-emerald-bg" asp-controller="Appointments" asp-action="Index">
+                                            <i class="fa-solid fa-calendar-days text-success"></i> OPD Schedule & Token Vault
+                                        </a>
+                                    </li>
+                                }
+
+                                <li><hr class="dropdown-divider border-success border-opacity-25 my-1"></li>
+                                <li>
+                                    <a class="dropdown-item text-danger fs-8 py-2 d-flex align-items-center gap-2 hover-danger-bg fw-semibold" asp-controller="Account" asp-action="Logout">
+                                        <i class="fa-solid fa-right-from-bracket"></i> Secure Logout
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    }
+                    else
+                    {
+                        <a asp-controller="Account" asp-action="SignIn" class="text-white-50 text-decoration-none fs-8 fw-semibold d-inline-flex align-items-center gap-1 hover-emerald">
+                            <i class="fa-solid fa-user-doctor text-success"></i> Staff Portal
+                        </a>
+                    }
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. MAIN PROFESSIONAL GLASSMORPHIC NAVBAR MODULE -->
+    <nav class="navbar navbar-expand-xl glass-navbar py-2" style="background: rgba(8, 28, 21, 0.94); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid rgba(255, 255, 255, 0.12);">
+        <div class="container">
+
+            <!-- BRAND LOGO -->
+            <a class="navbar-brand d-flex align-items-center gap-3 text-decoration-none" asp-controller="@(userRole == "Admin" ? "Admin" : (userRole == "Pharmacist" ? "Pharmacy" : (userRole == "LabTechnician" ? "Laboratory" : (userRole == "Nurse" ? "Nursing" : (userRole == "Doctor" ? "Doctor" : "Home"))))))" asp-action="Index">
+                <div class="custom-winged-logo" style="filter: drop-shadow(0 4px 12px rgba(76, 175, 80, 0.3));">
+                    <svg width="42" height="42" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M10 50C10 25 35 15 45 45C30 35 20 40 10 50Z" fill="#00A88F" />
+                        <path d="M90 50C90 25 65 15 55 45C70 35 80 40 90 50Z" fill="#0072CE" />
+                        <path d="M15 65C15 40 40 30 48 55C35 45 25 50 15 65Z" fill="#2E7D32" />
+                        <path d="M85 65C85 40 60 30 52 55C65 45 75 50 85 65Z" fill="#4CAF50" />
+                        <path d="M22 80C22 55 45 45 50 65C38 58 30 65 22 80Z" fill="#8CCB8C" />
+                        <path d="M78 80C78 55 55 45 50 65C62 58 70 65 78 80Z" fill="#B2E0B2" />
+                        <circle cx="50" cy="35" r="18" stroke="#00A88F" stroke-width="4" fill="white" />
+                        <path d="M50 24V46M39 35H61" stroke="#E53935" stroke-width="6" stroke-linecap="round" />
+                    </svg>
+                </div>
+                <div class="logo-content">
+                    <h3 class="m-0 fw-extrabold text-white" style="font-family: 'Plus Jakarta Sans', sans-serif; letter-spacing: -0.5px; font-size: 1.4rem;">
+                        Life<span style="color: #4CAF50;">Care</span>
+                    </h3>
+                    <p class="m-0 text-white-50 fw-semibold" style="letter-spacing: 1px; font-size: 0.65rem;">
+                        @(userRole == "Admin" ? "ADMIN COMMAND CENTER" : (userRole == "Pharmacist" ? "PHARMACY & DISPENSARY HUB" : (userRole == "LabTechnician" ? "PATHOLOGY & DIAGNOSTIC WING" : (userRole == "Nurse" ? "NURSING CLINICAL DESK" : (userRole == "Doctor" ? "DOCTOR CLINICAL DESK" : "HOSPITAL & RESEARCH CENTRE")))))
+                    </p>
+                </div>
+            </a>
+
+            <!-- MOBILE TOGGLE BUTTON -->
+            <button class="navbar-toggler border-0 shadow-none text-white" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar">
+                <i class="fa-solid fa-bars fs-3 text-success"></i>
+            </button>
+
+            <!-- NAVIGATION CONTENT -->
+            <div class="collapse navbar-collapse" id="mainNavbar">
+
+                <!-- SEARCH BAR WITH EXACT 150px GAP TO THE RIGHT CONTENT -->
+                <div class="header-search my-3 my-xl-0" style="margin-right: 150px !important;">
+                    <div class="position-relative" style="width: 270px;">
+                        <span class="position-absolute start-0 top-50 translate-middle-y ms-3 text-success">
+                            <i class="fa-solid fa-magnifying-glass fs-7"></i>
+                        </span>
+                        <input type="text" id="navbarSearch" class="form-control rounded-pill ps-5 pe-4 py-2 fs-8 bg-dark bg-opacity-60 text-white border-secondary shadow-none" style="border-color: rgba(46, 125, 50, 0.4) !important;" placeholder="Search doctor or specialty..." />
+                        <button class="position-absolute end-0 top-50 translate-middle-y me-2 bg-transparent border-0 text-success p-0" type="button" onclick="triggerVoice()" title="Click for Voice Search">
+                            <i class="fa-solid fa-microphone fs-7"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- DYNAMIC NAVIGATION LINKS -->
+                <ul class="navbar-nav align-items-xl-center gap-xl-4 mb-2 mb-xl-0">
+
+                    @if (userRole == "Admin")
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link fw-semibold text-white-50 fs-8 hover-emerald @(currentController == "Admin" && currentAction == "ManageUsers" ? "active" : "")" asp-controller="Admin" asp-action="ManageUsers">
+                                <i class="fa-solid fa-users-gear text-success me-1"></i> Manage Staff
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link fw-semibold text-white-50 fs-8 hover-emerald @(currentController == "Admin" && currentAction == "BedManagement" ? "active" : "")" asp-controller="Admin" asp-action="BedManagement">
+                                <i class="fa-solid fa-bed-pulse text-success me-1"></i> Bed Matrix
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link fw-semibold text-white-50 fs-8 hover-emerald @(currentController == "Admin" && currentAction == "Schedule" ? "active" : "")" asp-controller="Admin" asp-action="Schedule">
+                                <i class="fa-solid fa-calendar-check text-success me-1"></i> OPD Schedule
+                            </a>
+                        </li>
+                    }
+                    else if (userRole == "Doctor")
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link fw-semibold text-white-50 fs-8 hover-emerald @(currentController == "Doctor" && currentAction == "Index" ? "active" : "")" asp-controller="Doctor" asp-action="Index">
+                                <i class="fa-solid fa-chart-pie text-success me-1"></i> Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link fw-semibold text-white-50 fs-8 hover-emerald @(currentController == "Doctor" && currentAction == "PatientHistory" ? "active" : "")" asp-controller="Doctor" asp-action="PatientHistory">
+                                <i class="fa-solid fa-file-medical text-success me-1"></i> Patient History
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link fw-semibold text-white-50 fs-8 hover-emerald @(currentController == "Doctor" && currentAction == "Schedule" ? "active" : "")" asp-controller="Doctor" asp-action="Schedule">
+                                <i class="fa-regular fa-calendar-days text-success me-1"></i> Schedule
+                            </a>
+                        </li>
+                    }
+                    else if (userRole == "Pharmacist")
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link fw-semibold text-white-50 fs-8 hover-emerald @(currentController == "Pharmacy" && currentAction == "Inventory" ? "active" : "")" asp-controller="Pharmacy" asp-action="Inventory">
+                                <i class="fa-solid fa-pills text-success me-1"></i> Inventory Stock
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link fw-semibold text-white-50 fs-8 hover-emerald @(currentController == "Pharmacy" && currentAction == "Index" ? "active" : "")" asp-controller="Pharmacy" asp-action="Index">
+                                <i class="fa-solid fa-chart-pie text-success me-1"></i> Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link fw-semibold text-white-50 fs-8 hover-emerald @(currentController == "Pharmacy" && currentAction == "POSBilling" ? "active" : "")" asp-controller="Pharmacy" asp-action="POSBilling">
+                                <i class="fa-solid fa-cash-register text-success me-1"></i> POS Billing
+                            </a>
+                        </li>
+                    }
+                    else if (userRole == "LabTechnician")
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link fw-semibold text-white-50 fs-8 hover-emerald @(currentController == "Laboratory" && currentAction == "Index" ? "active" : "")" asp-controller="Laboratory" asp-action="Index">
+                                <i class="fa-solid fa-microscope text-success me-1"></i> Lab Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link fw-semibold text-white-50 fs-8 hover-emerald @(currentController == "Laboratory" && currentAction == "Reports" ? "active" : "")" asp-controller="Laboratory" asp-action="Reports">
+                                <i class="fa-solid fa-file-medical text-success me-1"></i> Diagnostic Reports
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link fw-semibold text-white-50 fs-8 hover-emerald @(currentController == "Laboratory" && currentAction == "AddTest" ? "active" : "")" asp-controller="Laboratory" asp-action="AddTest">
+                                <i class="fa-solid fa-folder-plus text-success me-1"></i> Add New Test
+                            </a>
+                        </li>
+                    }
+                    else if (userRole == "Nurse")
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link fw-semibold text-white-50 fs-8 hover-emerald @(currentController == "Nursing" && currentAction == "Index" ? "active" : "")" asp-controller="Nursing" asp-action="Index">
+                                <i class="fa-solid fa-chart-pie text-success me-1"></i> Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link fw-semibold text-white-50 fs-8 hover-emerald @(currentController == "Nursing" && currentAction == "IPDCareChart" ? "active" : "")" asp-controller="Nursing" asp-action="IPDCareChart">
+                                <i class="fa-solid fa-clipboard-user text-success me-1"></i> IPD Care Chart
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link fw-semibold text-white-50 fs-8 hover-emerald @(currentController == "Nursing" && currentAction == "BedMatrix" ? "active" : "")" asp-controller="Nursing" asp-action="BedMatrix">
+                                <i class="fa-solid fa-bed text-success me-1"></i> Bed Matrix
+                            </a>
+                        </li>
+                    }
+                    else if (userRole == "Patient")
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link fw-semibold text-white fs-8 hover-emerald @(currentController == "Home" && currentAction == "Index" ? "active" : "")" asp-controller="Home" asp-action="Index">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link fw-semibold text-white-50 fs-8 hover-emerald @(currentController == "Appointments" && currentAction == "Index" ? "active" : "")" asp-controller="Appointments" asp-action="Index">
+                                <i class="fa-solid fa-calendar-days text-success me-1"></i> OPD Schedule
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link fw-semibold text-white-50 fs-8 hover-emerald @(currentController == "Patient" && currentAction == "History" ? "active" : "")" asp-controller="Patient" asp-action="History">
+                                <i class="fa-solid fa-file-prescription text-success me-1"></i> My Prescriptions & Reports
+                            </a>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link fw-semibold text-white fs-8 hover-emerald @(currentController == "Home" && currentAction == "Index" ? "active" : "")" asp-controller="Home" asp-action="Index">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link fw-semibold text-white-50 fs-8 hover-emerald @(currentController == "Home" && currentAction == "Doctors" ? "active" : "")" asp-controller="Home" asp-action="Doctors">Doctors</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link fw-semibold text-white-50 fs-8 hover-emerald" href="#aboutSection">About Us</a>
+                        </li>
+                    }
+                </ul>
+
+                <!-- RIGHT ACTION BUTTONS & LINKS -->
+                <div class="d-flex align-items-center gap-xl-4 ms-auto">
+
+                    @if (username == null)
+                    {
+                        <a asp-controller="Home" asp-action="Privacy" class="text-white-50 text-decoration-none fs-8 fw-semibold hover-emerald d-inline-flex align-items-center gap-1">
+                            <i class="fa-solid fa-shield-halved text-success"></i> Privacy Policy
+                        </a>
+
+                        <a asp-controller="Account" asp-action="Register" class="text-white-50 text-decoration-none fs-8 fw-semibold hover-emerald d-inline-flex align-items-center gap-1">
+                            ✨ Register
+                        </a>
+
+                        <a asp-controller="Account" asp-action="SignIn" class="btn btn-outline-success text-white rounded-pill px-3 py-2 fs-8 fw-bold d-inline-flex align-items-center gap-1 shadow-sm ms-xl-2" style="border-color: #4CAF50;">
+                            <i class="fa-solid fa-lock text-success"></i> User Login
+                        </a>
+                    }
+                    else if (userRole == "Admin")
+                    {
+                        <a asp-controller="Admin" asp-action="RegisterStaff" class="btn btn-success text-white rounded-pill px-3 py-2 fs-8 fw-bold d-inline-flex align-items-center gap-1 shadow-sm" style="background: linear-gradient(135deg, #2E7D32, #0E2A1A); border: 1px solid #81C784;">
+                            <i class="fa-solid fa-user-plus"></i> Onboard Staff
+                        </a>
+                    }
+                    else if (userRole == "Doctor")
+                    {
+                        <a asp-controller="Doctor" asp-action="OPDDesk" class="btn btn-success text-white rounded-pill px-3 py-2 fs-8 fw-bold d-inline-flex align-items-center gap-1 shadow-sm" style="background: linear-gradient(135deg, #2E7D32, #0E2A1A); border: 1px solid #81C784;">
+                            <i class="fa-solid fa-stethoscope"></i> Open OPD Desk
+                        </a>
+                    }
+                    else if (userRole == "Pharmacist")
+                    {
+                        <a asp-controller="Pharmacy" asp-action="AddMedicine" class="btn btn-success text-white rounded-pill px-3 py-2 fs-8 fw-bold d-inline-flex align-items-center gap-1 shadow-sm" style="background: linear-gradient(135deg, #2E7D32, #0E2A1A); border: 1px solid #81C784;">
+                            <i class="fa-solid fa-plus-circle"></i> Add Medicine
+                        </a>
+                    }
+                    else if (userRole == "LabTechnician")
+                    {
+                        <a href="@Url.Action("Index", "Laboratory")#labTestCatalogue" class="btn btn-success text-white rounded-pill px-3 py-2 fs-8 fw-bold d-inline-flex align-items-center gap-1 shadow-sm" style="background: linear-gradient(135deg, #2E7D32, #0E2A1A); border: 1px solid #81C784;">
+                            <i class="fa-solid fa-vial"></i> Process Lab Test
+                        </a>
+                    }
+                    else if (userRole == "Nurse")
+                    {
+                        <a asp-controller="Nursing" asp-action="RecordVitals" class="btn btn-success text-white rounded-pill px-3 py-2 fs-8 fw-bold d-inline-flex align-items-center gap-1 shadow-sm" style="background: linear-gradient(135deg, #2E7D32, #0E2A1A); border: 1px solid #81C784;">
+                            <i class="fa-solid fa-notes-medical"></i> Record Vitals
+                        </a>
+                    }
+                    else if (userRole == "Patient")
+                    {
+                        <a asp-controller="Appointments" asp-action="Book" class="btn btn-success text-white rounded-pill px-3 py-2 fs-8 fw-bold d-inline-flex align-items-center gap-1 shadow-sm" style="background: linear-gradient(135deg, #2E7D32, #0E2A1A); border: 1px solid #81C784;">
+                            <i class="fa-solid fa-plus-circle"></i> Quick OPD Token
+                        </a>
+                    }
+                </div>
+
+            </div>
+        </div>
+    </nav>
+</header>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const searchInput = document.getElementById("navbarSearch");
+        if (!searchInput) return;
+
+        const searchPrompts = [
+            'Search "Dr. Amit Sharma"...',
+            'Search "Cardiology" or "Neurology"...',
+            'Search "Chest Pain" or "Fever"...',
+            'Search "Patient UHID Records"...',
+            'Search "ICU Bed Availability"...'
+        ];
+
+        let arrayIdx = 0;
+        let charIdx = 0;
+        let isDeleting = false;
+
+        function cyclePlaceholder() {
+            const currentPrompt = searchPrompts[arrayIdx];
+
+            if (isDeleting) {
+                searchInput.setAttribute("placeholder", currentPrompt.substring(0, charIdx - 1));
+                charIdx--;
+            } else {
+                searchInput.setAttribute("placeholder", currentPrompt.substring(0, charIdx + 1));
+                charIdx++;
+            }
+
+            let speed = isDeleting ? 30 : 65;
+
+            if (!isDeleting && charIdx === currentPrompt.length) {
+                speed = 2200;
+                isDeleting = true;
+            } else if (isDeleting && charIdx === 0) {
+                isDeleting = false;
+                arrayIdx = (arrayIdx + 1) % searchPrompts.length;
+                speed = 400;
+            }
+
+            setTimeout(cyclePlaceholder, speed);
+        }
+
+        cyclePlaceholder();
+    });
+</script>

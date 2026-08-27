@@ -1,0 +1,215 @@
+﻿@model IEnumerable<HospitalManagementSystem.Models.Appointment>
+
+@{
+    ViewData["Title"] = "Doctor Schedule & Timetable - LifeCare HMS";
+    Layout = "_Layout";
+}
+
+<!-- FontAwesome & Google Fonts -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
+
+<style>
+    :root {
+        --brand-green: #2E7D32;
+        --brand-dark: #1B5E20;
+        --accent-mint: #E8F5E9;
+        --bg-canvas: #F8FAF9;
+        --card-bg: #FFFFFF;
+        --text-main: #1E293B;
+        --text-muted: #64748B;
+        --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+        --radius-lg: 20px;
+        --radius-md: 16px;
+    }
+
+    body {
+        background-color: var(--bg-canvas) !important;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        color: var(--text-main);
+    }
+
+    .schedule-header-clean {
+        background: #FFFFFF;
+        border-radius: var(--radius-lg);
+        padding: 30px;
+        box-shadow: var(--card-shadow);
+        border: 1px solid #E2E8F0;
+        border-left: 6px solid var(--brand-green);
+        margin-bottom: 25px;
+    }
+
+    .card-custom {
+        background: var(--card-bg);
+        border-radius: var(--radius-lg);
+        border: 1px solid #E2E8F0;
+        box-shadow: var(--card-shadow);
+        padding: 25px;
+        margin-bottom: 25px;
+        transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+        .card-custom:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(46, 125, 50, 0.08);
+            border-color: #81C784;
+        }
+
+    .slot-card-hover {
+        transition: all 0.25s ease;
+        background: #F8FAF9;
+        border: 1px solid #E2E8F0;
+    }
+
+        .slot-card-hover:hover {
+            transform: translateY(-2px);
+            background: var(--accent-mint) !important;
+            border-color: #A5D6A7 !important;
+            box-shadow: 0 8px 20px rgba(46, 125, 50, 0.06);
+        }
+
+    .slot-badge {
+        background: var(--accent-mint);
+        color: var(--brand-green);
+        border: 1px solid #C8E6C9;
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        display: inline-block;
+    }
+</style>
+
+<div class="container-fluid px-4 py-4">
+
+    <!-- Header Section with AOS Animation -->
+    <div class="schedule-header-clean d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3" data-aos="fade-down" data-aos-duration="700">
+        <div>
+            <div class="mb-2" style="background: var(--accent-mint); color: var(--brand-green); padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; display:inline-block; font-weight: 700; border: 1px solid #C8E6C9;">
+                <i class="fa-regular fa-calendar-days me-1"></i> Professional Timetable & Availability EMR
+            </div>
+            <h2 class="fw-extrabold text-dark mb-1" style="font-size: 1.8rem;">
+                My OPD Schedule & <span id="typedTitle" class="text-success"></span>
+            </h2>
+            <p class="text-muted mb-0 fs-8">View your weekly clinical shifts, active consultation timings, and live scheduled patient queue.</p>
+        </div>
+
+        <div>
+            <a asp-controller="Doctor" asp-action="Index" class="btn btn-outline-success rounded-pill px-4 py-2.5 fw-bold fs-8 shadow-sm bg-white border-2">
+                <i class="fa-solid fa-arrow-left me-1"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Weekly Shift Availability Grid -->
+    <div class="row g-4 mb-4" data-aos="fade-up" data-aos-duration="800">
+        <div class="col-12">
+            <div class="card-custom">
+                <h5 class="fw-bold text-dark mb-3 fs-8"><i class="fa-solid fa-clock text-success me-2"></i> Weekly OPD Shift Timings</h5>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="p-3.5 border rounded-4 slot-card-hover">
+                            <span class="d-block text-muted fs-9 fw-bold text-uppercase">Monday - Wednesday</span>
+                            <strong class="text-dark fs-7 d-block my-1">09:00 AM - 02:00 PM</strong>
+                            <span class="slot-badge mt-1"><i class="fa-solid fa-door-open me-1"></i> OPD Block A - Room 102</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3.5 border rounded-4 slot-card-hover">
+                            <span class="d-block text-muted fs-9 fw-bold text-uppercase">Thursday - Friday</span>
+                            <strong class="text-dark fs-7 d-block my-1">10:00 AM - 04:00 PM</strong>
+                            <span class="slot-badge mt-1" style="background: #FFF3E0; color: #E65100; border-color: #FFE0B2;"><i class="fa-solid fa-bed-pulse me-1"></i> Emergency & IPD Rounds</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3.5 border rounded-4 slot-card-hover">
+                            <span class="d-block text-muted fs-9 fw-bold text-uppercase">Saturday</span>
+                            <strong class="text-dark fs-7 d-block my-1">09:00 AM - 01:00 PM</strong>
+                            <span class="slot-badge mt-1" style="background: #E3F2FD; color: #1565C0; border-color: #BBDEFB;"><i class="fa-solid fa-user-doctor me-1"></i> Specialist Consultation</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scheduled Appointments Table from Database -->
+    <div class="card-custom" data-aos="fade-up" data-aos-duration="900">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold text-dark mb-0 fs-8"><i class="fa-solid fa-list-check text-success me-2"></i> Assigned Patient Appointment Queue</h5>
+            <span class="badge bg-success bg-opacity-10 text-success fw-bold px-3 py-1.5 rounded-pill fs-9">
+                Total Queue: @(Model != null ? Model.Count() : 0) Patients
+            </span>
+        </div>
+
+        @if (Model != null && Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle fs-8">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="py-3">Token / ID</th>
+                            <th class="py-3">Patient Name</th>
+                            <th class="py-3">UHID</th>
+                            <th class="py-3">Contact</th>
+                            <th class="py-3">Appointment Date</th>
+                            <th class="py-3">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var app in Model)
+                        {
+                            <tr>
+                                <td class="fw-bold text-success">#@app.AppointmentId</td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="bg-success bg-opacity-10 text-success fw-bold rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 32px; height: 32px; font-size: 0.8rem;">
+                                            @((app.Patient != null && !string.IsNullOrEmpty(app.Patient.FullName)) ? app.Patient.FullName.Substring(0, 1).ToUpper() : "P")
+                                        </div>
+                                        <strong class="text-dark">@(app.Patient != null ? app.Patient.FullName : "N/A")</strong>
+                                    </div>
+                                </td>
+                                <td><span class="text-muted fw-semibold">@(app.Patient != null ? app.Patient.UHID : "N/A")</span></td>
+                                <td>@(app.Patient != null ? app.Patient.Mobile : "N/A")</td>
+                                <td><i class="fa-regular fa-clock text-muted me-1"></i> @app.AppointmentDate.ToString("dd MMM yyyy, hh:mm tt")</td>
+                                <td>
+                                    <!-- Fixed Badge Status Display -->
+                                    <span class="badge bg-success bg-opacity-25 text-success px-3 py-2 rounded-pill fw-bold" style="font-size: 0.75rem;">
+                                        <i class="fa-solid fa-check me-1"></i> Confirmed
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5 text-muted">
+                <i class="fa-regular fa-calendar-xmark fs-1 mb-2 text-success opacity-50"></i>
+                <h5 class="fw-bold text-dark mt-2">No Appointments in Queue</h5>
+                <p class="fs-8 mb-0">No upcoming patient appointments are currently assigned to your schedule.</p>
+            </div>
+        }
+    </div>
+
+</div>
+
+<!-- AOS & Typed.js Scripts -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/typed.js@2.0.12"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        AOS.init({ once: true, offset: 50 });
+
+        // Initialize Typed.js Header Effect
+        new Typed('#typedTitle', {
+            strings: ['Consultation Timetable', 'Clinical Shifts', 'Appointment Queue'],
+            typeSpeed: 60,
+            backSpeed: 40,
+            loop: true
+        });
+    });
+</script>

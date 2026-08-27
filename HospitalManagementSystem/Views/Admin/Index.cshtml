@@ -1,0 +1,410 @@
+﻿@model IEnumerable<HospitalManagementSystem.Models.Appointment>
+@using Microsoft.AspNetCore.Http
+
+@{
+    ViewData["Title"] = "Admin Executive Dashboard - LifeCare HMS";
+    Layout = "_Layout";
+
+    var adminName = Context.Session.GetString("FullName") ?? "System Administrator";
+    var adminRole = Context.Session.GetString("RoleName") ?? "Super Admin";
+}
+
+<!-- AOS Animations Library & FontAwesome -->
+<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<!-- LUXURY HEALING GREEN THEME & DASHBOARD STYLES -->
+<style>
+    :root {
+        --deep-forest-night: #051610;
+        --forest-dark: #0A2417;
+        --brand-green-main: #2E7D32;
+        --brand-green-dark: #1B5E20;
+        --accent-mint: #81C784;
+        --bg-light-mint: #F8FAF9;
+        --card-bg: #FFFFFF;
+        --border-soft: #E2E8F0;
+        --text-dark: #1E293B;
+        --text-muted: #64748B;
+    }
+
+    body {
+        background-color: var(--bg-light-mint) !important;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        color: var(--text-dark);
+    }
+
+    /* Metric Stat Cards */
+    .dashboard-stat-card {
+        background: #FFFFFF;
+        border: 1px solid var(--border-soft);
+        border-radius: 20px;
+        padding: 22px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        border-left: 5px solid var(--brand-green-main);
+    }
+
+        .dashboard-stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 35px rgba(46, 125, 50, 0.08);
+            border-color: #81C784;
+        }
+
+    .stat-icon-circle {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.35rem;
+    }
+
+    /* Quick Action Buttons */
+    .action-hub-btn {
+        background: #FFFFFF;
+        border: 1px solid var(--border-soft);
+        border-radius: 16px;
+        padding: 16px 20px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        text-decoration: none;
+        color: var(--text-dark);
+        font-weight: 700;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02);
+    }
+
+        .action-hub-btn:hover {
+            background: var(--brand-green-main);
+            color: #FFFFFF !important;
+            border-color: var(--brand-green-main);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(46, 125, 50, 0.25);
+        }
+
+            .action-hub-btn:hover .action-icon {
+                background: rgba(255, 255, 255, 0.2) !important;
+                color: #FFFFFF !important;
+            }
+
+    /* Table & Main Container Card */
+    .admin-main-card {
+        background: #FFFFFF;
+        border: 1px solid var(--border-soft);
+        border-radius: 24px;
+        padding: 28px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
+        margin-bottom: 30px;
+    }
+
+    .table-custom th {
+        background-color: #F8FAF9;
+        color: var(--text-dark);
+        font-weight: 700;
+        border-bottom: 2px solid var(--border-soft);
+        padding: 16px;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .table-custom td {
+        padding: 16px;
+        vertical-align: middle;
+        font-size: 0.9rem;
+        border-bottom: 1px solid #F1F5F9;
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: #F4FBF4;
+        transition: background-color 0.2s ease;
+    }
+
+    .token-gradient-badge {
+        background: #E8F5E9;
+        color: #2E7D32;
+        border: 1px solid #C8E6C9;
+        font-weight: 800;
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 0.82rem;
+    }
+
+    .btn-green-pill {
+        background: var(--brand-green-main);
+        color: #FFFFFF !important;
+        font-weight: 700;
+        font-size: 0.85rem;
+        padding: 8px 20px;
+        border-radius: 30px;
+        text-decoration: none;
+        transition: all 0.25s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: none;
+        box-shadow: 0 4px 15px rgba(46, 125, 50, 0.2);
+    }
+
+        .btn-green-pill:hover {
+            background: var(--brand-green-dark);
+            box-shadow: 0 6px 18px rgba(46, 125, 50, 0.35);
+        }
+
+    .staff-count-pill {
+        background: #F8FAF9;
+        border: 1px solid var(--border-soft);
+        border-radius: 30px;
+        padding: 6px 16px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--text-dark);
+    }
+</style>
+
+<div class="container-fluid px-4 py-4">
+
+    <!-- 1. WELCOME BANNER HEADER -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4" data-aos="fade-down">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="badge rounded-pill bg-success bg-opacity-10 text-success fw-bold px-3 py-1 fs-8 border border-success border-opacity-25">
+                    <i class="fa-solid fa-shield-halved me-1"></i> Executive Control Center
+                </span>
+                <span class="text-muted fs-8">|</span>
+                <span class="text-success fw-bold fs-8"><i class="fa-solid fa-server me-1"></i> Live SQL EMR Database Syncing</span>
+            </div>
+            <h2 class="fw-extrabold text-dark m-0" style="letter-spacing: -0.5px; font-size: 1.8rem;">
+                Welcome Back, @adminName
+            </h2>
+            <p class="text-muted fs-8 mt-1 mb-0">
+                Centralized real-time telemetry and management portal for LifeCare Healthcare System.
+            </p>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+            <a asp-controller="Admin" asp-action="RegisterStaff" class="btn-green-pill">
+                <i class="fa-solid fa-user-plus"></i> Onboard New Staff
+            </a>
+            <a asp-controller="Admin" asp-action="ManageUsers" class="btn btn-outline-success rounded-pill px-3 py-2 fw-bold fs-8 shadow-sm bg-white">
+                <i class="fa-solid fa-users-gear me-1"></i> Directory
+            </a>
+        </div>
+    </div>
+
+    <!-- 2. METRIC TELEMETRY CARDS (100% DYNAMIC DATABASE DATA) -->
+    <div class="row g-3 mb-4" data-aos="fade-up" data-aos-duration="600">
+
+        <!-- Total Registered Patients -->
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="dashboard-stat-card">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <small class="d-block text-muted fw-bold fs-9 mb-1">REGISTERED PATIENTS</small>
+                        <h3 class="fw-extrabold text-dark m-0">@(ViewBag.TotalPatients ?? 0)</h3>
+                        <small class="text-success fw-bold fs-9 mt-1 d-block"><i class="fa-solid fa-arrow-trend-up me-1"></i> EMR Direct Database</small>
+                    </div>
+                    <div class="stat-icon-circle bg-success bg-opacity-10 text-success border border-success border-opacity-25">
+                        <i class="fa-solid fa-hospital-user"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Active Doctors & Staff -->
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="dashboard-stat-card" style="border-left-color: #1565C0;">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <small class="d-block text-muted fw-bold fs-9 mb-1">CLINICAL STAFF & DOCTORS</small>
+                        <h3 class="fw-extrabold text-dark m-0">@(ViewBag.TotalDoctors ?? 0)</h3>
+                        <small class="text-primary fw-bold fs-9 mt-1 d-block"><i class="fa-solid fa-circle-check me-1"></i> Multi-Role Active</small>
+                    </div>
+                    <div class="stat-icon-circle bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25">
+                        <i class="fa-solid fa-user-doctor"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Today's OPD Bookings -->
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="dashboard-stat-card" style="border-left-color: #E65100;">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <small class="d-block text-muted fw-bold fs-9 mb-1">TOTAL OPD BOOKINGS</small>
+                        <h3 class="fw-extrabold text-dark m-0">@(ViewBag.TotalAppointments ?? 0)</h3>
+                        <small class="text-warning fw-bold fs-9 mt-1 d-block"><i class="fa-solid fa-clock-rotate-left me-1"></i> Central Queue</small>
+                    </div>
+                    <div class="stat-icon-circle bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25">
+                        <i class="fa-solid fa-ticket"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hospital Bed Matrix -->
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="dashboard-stat-card" style="border-left-color: #00838F;">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <small class="d-block text-muted fw-bold fs-9 mb-1">TOTAL BED CAPACITY</small>
+                        <h3 class="fw-extrabold text-dark m-0">@(ViewBag.TotalBeds ?? 0)</h3>
+                        <small class="text-info fw-bold fs-9 mt-1 d-block"><i class="fa-solid fa-bed-pulse me-1"></i> Live Ward Matrix</small>
+                    </div>
+                    <div class="stat-icon-circle bg-info bg-opacity-10 text-info border border-info border-opacity-25">
+                        <i class="fa-solid fa-bed"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 3. STAFF DISTRIBUTION PILLS -->
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-4 p-3.5 bg-white border border-success border-opacity-25 rounded-4 shadow-sm" data-aos="fade-up">
+        <span class="text-dark fw-bold fs-8 me-2"><i class="fa-solid fa-users text-success me-1"></i> Hospital Infrastructure Overview:</span>
+        <span class="staff-count-pill"><i class="fa-solid fa-hospital-user text-success me-1"></i> Patients: @(ViewBag.TotalPatients ?? 0)</span>
+        <span class="staff-count-pill"><i class="fa-solid fa-user-doctor text-primary me-1"></i> Doctors: @(ViewBag.TotalDoctors ?? 0)</span>
+        <span class="staff-count-pill"><i class="fa-solid fa-calendar-check text-warning me-1"></i> OPD Tokens: @(ViewBag.TotalAppointments ?? 0)</span>
+        <span class="staff-count-pill"><i class="fa-solid fa-bed text-info me-1"></i> Total Beds: @(ViewBag.TotalBeds ?? 0)</span>
+    </div>
+
+    <!-- 4. ACTION HUB LINKS (QUICK ACCESS) -->
+    <div class="mb-4" data-aos="fade-up" data-aos-duration="700">
+        <h6 class="fw-bold text-dark mb-3"><i class="fa-solid fa-bolt text-success me-2"></i>Admin Command Shortcuts</h6>
+        <div class="row g-3">
+            <div class="col-12 col-md-3">
+                <a asp-controller="Admin" asp-action="RegisterStaff" class="action-hub-btn">
+                    <div class="action-icon p-2.5 rounded-circle bg-success bg-opacity-10 text-success">
+                        <i class="fa-solid fa-user-plus fs-5"></i>
+                    </div>
+                    <div>
+                        <span class="d-block fs-8">Onboard Staff</span>
+                        <small class="text-muted fw-normal fs-9">Add Doctor/Nurse</small>
+                    </div>
+                </a>
+            </div>
+            <div class="col-12 col-md-3">
+                <a asp-controller="Admin" asp-action="BedManagement" class="action-hub-btn">
+                    <div class="action-icon p-2.5 rounded-circle bg-info bg-opacity-10 text-info">
+                        <i class="fa-solid fa-bed-pulse fs-5"></i>
+                    </div>
+                    <div>
+                        <span class="d-block fs-8">Bed Matrix</span>
+                        <small class="text-muted fw-normal fs-9">ICU & Ward Beds</small>
+                    </div>
+                </a>
+            </div>
+            <div class="col-12 col-md-3">
+                <a asp-controller="Admin" asp-action="Schedule" class="action-hub-btn">
+                    <div class="action-icon p-2.5 rounded-circle bg-warning bg-opacity-10 text-warning">
+                        <i class="fa-solid fa-calendar-check fs-5"></i>
+                    </div>
+                    <div>
+                        <span class="d-block fs-8">OPD Schedule</span>
+                        <small class="text-muted fw-normal fs-9">Manage Consultations</small>
+                    </div>
+                </a>
+            </div>
+            <div class="col-12 col-md-3">
+                <a asp-controller="Admin" asp-action="Reports" class="action-hub-btn">
+                    <div class="action-icon p-2.5 rounded-circle bg-primary bg-opacity-10 text-primary">
+                        <i class="fa-solid fa-chart-line fs-5"></i>
+                    </div>
+                    <div>
+                        <span class="d-block fs-8">Analytics</span>
+                        <small class="text-muted fw-normal fs-9">Hospital Reports</small>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. RECENT OPD APPOINTMENTS TABLE CARD (REAL DATABASE FEED) -->
+    <div class="admin-main-card" data-aos="fade-up" data-aos-duration="800">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+            <div>
+                <h5 class="fw-bold text-dark m-0"><i class="fa-solid fa-clock-rotate-left text-success me-2"></i>Live OPD Consultation Feed</h5>
+                <small class="text-muted">Real-time OPD tokens booked across all departments from database</small>
+            </div>
+            <a asp-controller="Admin" asp-action="Schedule" class="btn btn-sm btn-outline-success rounded-pill px-3 fw-bold bg-white">
+                View Full OPD Schedule <i class="fa-solid fa-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        @if (Model != null && Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-custom table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Token Ref</th>
+                            <th>Patient ID</th>
+                            <th>Doctor ID</th>
+                            <th>Appointment Date & Time</th>
+                            <th class="text-end">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Take(5))
+                        {
+                            string badgeStyle = item.Status == "Confirmed"
+                            ? "background: #E8F5E9; color: #2E7D32; border: 1px solid #C8E6C9;"
+                            : "background: #FFF3E0; color: #E65100; border: 1px solid #FFE0B2;";
+
+                            <tr>
+                                <td>
+                                    <span class="token-gradient-badge">
+                                        <i class="fa-solid fa-ticket text-success me-1"></i> @item.TokenNumber
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-secondary border px-2.5 py-1 fw-bold">#PAT-@item.PatientId</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-secondary border px-2.5 py-1 fw-bold">#DOC-@item.DoctorId</span>
+                                </td>
+                                <td>
+                                    <strong class="text-dark">
+                                        <i class="fa-regular fa-clock text-success me-1"></i> @item.AppointmentDate.ToString("dd MMM yyyy, hh:mm tt")
+                                    </strong>
+                                </td>
+                                <td class="text-end">
+                                    <span class="badge px-3 py-1.5 rounded-pill fw-bold fs-8 shadow-sm" style="@badgeStyle">
+                                        <i class="fa-solid fa-circle fs-9 me-1"></i> @item.Status
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5">
+                <i class="fa-solid fa-calendar-xmark text-muted fs-1 mb-2 d-block"></i>
+                <h5 class="fw-bold text-dark">No Active OPD Appointments Found</h5>
+                <p class="text-muted fs-8 mb-0">No patient bookings have been registered in the database yet.</p>
+            </div>
+        }
+    </div>
+
+</div>
+
+<!-- AOS Animation Script -->
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        if (typeof AOS !== 'undefined') {
+            AOS.init({ duration: 800, once: true });
+        }
+    });
+</script>

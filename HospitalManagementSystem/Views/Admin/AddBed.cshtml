@@ -1,0 +1,298 @@
+﻿@model HospitalManagementSystem.Models.Bed
+
+@{
+    ViewData["Title"] = "Add New Hospital Bed - LifeCare HMS";
+    Layout = "_Layout";
+}
+
+<!-- FontAwesome & Google Fonts -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!-- AOS Animation Library -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
+
+<style>
+    :root {
+        --brand-green: #2E7D32;
+        --brand-dark: #1B5E20;
+        --accent-mint: #E8F5E9;
+        --bg-canvas: #F8FAF9;
+        --card-bg: #FFFFFF;
+        --text-main: #1E293B;
+        --text-muted: #64748B;
+        --border-soft: #E2E8F0;
+        --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+        --radius-lg: 20px;
+        --radius-md: 14px;
+    }
+
+    body {
+        background-color: var(--bg-canvas) !important;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        color: var(--text-main);
+    }
+
+    /* Clean Minimalist Header */
+    .header-banner-clean {
+        background: #FFFFFF;
+        border-radius: var(--radius-lg);
+        padding: 25px 30px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+        border: 1px solid var(--border-soft);
+        border-left: 5px solid var(--brand-green);
+        margin-bottom: 25px;
+    }
+
+    /* Form Container Card */
+    .form-card {
+        background: var(--card-bg);
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border-soft);
+        box-shadow: var(--card-shadow);
+        padding: 35px;
+    }
+
+    /* Input Styling with Icons */
+    .input-icon-group {
+        position: relative;
+    }
+
+        .input-icon-group i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--brand-green);
+            font-size: 0.95rem;
+            z-index: 5;
+        }
+
+        .input-icon-group .form-control,
+        .input-icon-group .form-select {
+            padding-left: 45px !important;
+            border-radius: 12px;
+            height: 48px;
+            border: 1px solid var(--border-soft);
+            font-size: 0.9rem;
+            background-color: #FAFAFA;
+            transition: all 0.2s ease;
+        }
+
+            .input-icon-group .form-control:focus,
+            .input-icon-group .form-select:focus {
+                background-color: #FFFFFF;
+                border-color: var(--brand-green);
+                box-shadow: 0 0 0 4px rgba(46, 125, 50, 0.1);
+            }
+
+    .form-label {
+        font-weight: 700;
+        font-size: 0.85rem;
+        color: var(--text-main);
+        margin-bottom: 8px;
+    }
+
+    /* Live Preview Card Styling (Same as BedManagement) */
+    .preview-bed-card {
+        background: var(--card-bg);
+        border-radius: var(--radius-md);
+        border: 1px solid #E2E8F0;
+        box-shadow: var(--card-shadow);
+        overflow: hidden;
+        transition: all 0.3s ease;
+    }
+
+    .preview-img-container {
+        position: relative;
+        height: 160px;
+        width: 100%;
+        overflow: hidden;
+        background: #F1F5F9;
+    }
+
+        .preview-img-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+</style>
+
+<div class="container py-4">
+
+    <!-- Back Button & Header -->
+    <div class="mb-3" data-aos="fade-down" data-aos-duration="600">
+        <a asp-action="BedManagement" class="text-decoration-none text-success fw-bold fs-8 d-inline-flex align-items-center gap-2 mb-2">
+            <i class="fa-solid fa-arrow-left"></i> Back to Bed Occupancy Matrix
+        </a>
+        <div class="header-banner-clean d-flex justify-content-between align-items-center">
+            <div>
+                <div class="mb-1" style="background: var(--accent-mint); color: var(--brand-green); padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; display:inline-block; font-weight: 700; border: 1px solid #C8E6C9;">
+                    <i class="fa-solid fa-hospital-user me-1"></i> Infrastructure Control
+                </div>
+                <h2 class="fw-extrabold text-dark m-0" style="font-size: 1.6rem;">Onboard New Inpatient Bed</h2>
+                <p class="text-muted fs-8 m-0">Add rooms, set ward tariffs, and manage hospital capacity in real-time.</p>
+            </div>
+            <div class="d-none d-md-block text-end">
+                <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-2 rounded-pill fw-bold fs-8">
+                    <i class="fa-solid fa-shield-halved me-1"></i> Admin Authorization Active
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- 1. Form Column -->
+        <div class="col-lg-7" data-aos="fade-right" data-aos-duration="800">
+            <div class="form-card">
+                <form asp-action="AddBed" method="post" enctype="multipart/form-data">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3 fs-8"></div>
+
+                    <div class="row g-3">
+                        <!-- Bed Number -->
+                        <div class="col-12">
+                            <label asp-for="BedNumber" class="form-label">Bed / Room Number <span class="text-danger">*</span></label>
+                            <div class="input-icon-group">
+                                <i class="fa-solid fa-bed"></i>
+                                <input asp-for="BedNumber" id="inputBedNumber" class="form-control" placeholder="e.g., ICU-105, GEN-202 or DLX-301" required oninput="updateLivePreview()" />
+                            </div>
+                            <span asp-validation-for="BedNumber" class="text-danger fs-9"></span>
+                        </div>
+
+                        <!-- Ward Type -->
+                        <div class="col-md-6">
+                            <label asp-for="WardType" class="form-label">Ward Category <span class="text-danger">*</span></label>
+                            <div class="input-icon-group">
+                                <i class="fa-solid fa-hospital"></i>
+                                <select asp-for="WardType" id="selectWardType" class="form-select" required onchange="updateLivePreview()">
+                                    <option value="General">General Suite</option>
+                                    <option value="ICU">ICU Suite</option>
+                                    <option value="Deluxe">Deluxe Suite</option>
+                                    <option value="Emergency">Emergency Ward</option>
+                                </select>
+                            </div>
+                            <span asp-validation-for="WardType" class="text-danger fs-9"></span>
+                        </div>
+
+                        <!-- Price Per Day -->
+                        <div class="col-md-6">
+                            <label asp-for="PricePerDay" class="form-label">Daily Tariff / Price (₹) <span class="text-danger">*</span></label>
+                            <div class="input-icon-group">
+                                <i class="fa-solid fa-indian-rupee-sign"></i>
+                                <input asp-for="PricePerDay" id="inputPrice" type="number" step="0.01" class="form-control" placeholder="800.00" required oninput="updateLivePreview()" />
+                            </div>
+                            <span asp-validation-for="PricePerDay" class="text-danger fs-9"></span>
+                        </div>
+
+                        <!-- Image Upload -->
+                        <div class="col-12">
+                            <label class="form-label">Ward / Bed Image Thumbnail (Optional)</label>
+                            <div class="input-icon-group">
+                                <i class="fa-solid fa-image"></i>
+                                <input type="file" name="BedImage" id="inputBedImage" class="form-control" accept="image/*" onchange="previewUploadedImage(this)" />
+                            </div>
+                            <small class="text-muted fs-9 d-block mt-1">If no image is uploaded, a default ward image will be assigned automatically.</small>
+                        </div>
+
+                        <!-- Submit Action -->
+                        <div class="col-12 mt-4 pt-3 border-top d-flex justify-content-end gap-2">
+                            <a asp-action="BedManagement" class="btn btn-light rounded-pill px-4 py-2.5 fw-bold fs-8 border">Cancel</a>
+                            <button type="submit" class="btn btn-success rounded-pill px-4 py-2.5 fw-bold fs-8 shadow-sm" style="background: var(--brand-green); border: none;">
+                                <i class="fa-solid fa-plus-circle me-1"></i> Save & Publish Bed
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- 2. Live Interactive Preview Card Column -->
+        <div class="col-lg-5" data-aos="fade-left" data-aos-duration="800">
+            <div class="p-3 bg-white rounded-4 border shadow-sm">
+                <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+                    <span class="fw-bold text-dark fs-8"><i class="fa-solid fa-eye text-success me-1"></i> Real-time Matrix Preview</span>
+                    <span class="badge bg-success bg-opacity-10 text-success fs-9 rounded-pill">Live Feedback</span>
+                </div>
+
+                <!-- Live Card Container -->
+                <div class="preview-bed-card">
+                    <div class="preview-img-container">
+                        <img id="liveCardImage" src="/images/gen1.jpg" alt="Ward Preview">
+                        <div class="position-absolute top-0 end-0 m-2">
+                            <span class="badge px-2.5 py-1 rounded-pill fw-bold fs-9 shadow-sm" style="background: #E8F5E9; color: #2E7D32; border: 1px solid #C8E6C9;">
+                                <span class="d-inline-block rounded-circle me-1" style="width:7px; height:7px; background-color:#00C853;"></span> Available
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="p-3.5">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h5 class="fw-bold text-dark mb-0" id="liveBedNumber">Bed # GEN-101</h5>
+                            <span class="badge bg-light text-secondary border fs-9" id="liveWardBadge">General</span>
+                        </div>
+
+                        <div class="bg-light p-3 rounded-3 fs-8 mb-3 border border-light-subtle">
+                            <div class="d-flex justify-content-between mb-1 text-muted">
+                                <span>Ward Category:</span>
+                                <strong class="text-dark" id="liveWardCategory">General Suite</strong>
+                            </div>
+                            <div class="d-flex justify-content-between text-muted">
+                                <span>Daily Tariff:</span>
+                                <strong class="text-success" id="livePrice">₹800.00</strong>
+                            </div>
+                        </div>
+
+                        <button type="button" class="btn btn-success w-100 rounded-3 py-2 fw-bold fs-8 disabled opacity-75" style="background: var(--brand-green); border: none;">
+                            <i class="fa-solid fa-user-plus me-1"></i> Admit Patient
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- AOS Animation Library JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        AOS.init({ once: true, offset: 50 });
+        updateLivePreview();
+    });
+
+    // Real-Time Card Preview Updater Script
+    function updateLivePreview() {
+        const bedNum = document.getElementById('inputBedNumber').value.trim() || 'GEN-101';
+        const wardType = document.getElementById('selectWardType').value;
+        const price = parseFloat(document.getElementById('inputPrice').value) || 800.00;
+
+        document.getElementById('liveBedNumber').innerText = 'Bed # ' + bedNum;
+        document.getElementById('liveWardBadge').innerText = wardType;
+        document.getElementById('liveWardCategory').innerText = wardType + ' Suite';
+        document.getElementById('livePrice').innerText = '₹' + price.toFixed(2);
+
+        // Update default image preview if file not uploaded
+        const imgInput = document.getElementById('inputBedImage');
+        if (!imgInput.files || !imgInput.files[0]) {
+            let imgPath = "/images/gen1.jpg";
+            if (wardType === "ICU") imgPath = "/images/icu1.jpg";
+            else if (wardType === "Deluxe") imgPath = "/images/dlx1.jpg";
+            else if (wardType === "Emergency") imgPath = "/images/emg1.jpg";
+
+            document.getElementById('liveCardImage').src = imgPath;
+        }
+    }
+
+    // Image Upload Reader for Live Preview
+    function previewUploadedImage(input) {
+        if (input.files && input.files[0]) {
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                document.getElementById('liveCardImage').src = e.target.result;
+            }
+            reader.readAsDataURL(input.files[0]);
+        } else {
+            updateLivePreview();
+        }
+    }
+</script>

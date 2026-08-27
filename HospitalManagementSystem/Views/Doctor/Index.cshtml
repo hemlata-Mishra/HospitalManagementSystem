@@ -1,0 +1,369 @@
+﻿@model IEnumerable<HospitalManagementSystem.Models.Appointment>
+@using Microsoft.AspNetCore.Http
+
+@{
+    ViewData["Title"] = "Doctor Command Center - LifeCare HMS";
+    Layout = "_Layout";
+
+    var doctorName = Context.Session.GetString("FullName") ?? "Doctor";
+}
+
+<!-- FontAwesome, Google Fonts & AOS Library -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+
+<style>
+    :root {
+        --brand-green: #2E7D32;
+        --brand-dark: #1B5E20;
+        --accent-mint: #E8F5E9;
+        --bg-canvas: #F8FAF9;
+        --card-bg: #FFFFFF;
+        --text-main: #1E293B;
+        --text-muted: #64748B;
+        --border-soft: #E2E8F0;
+        --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
+        --radius-lg: 20px;
+        --radius-md: 16px;
+    }
+
+    body {
+        background-color: var(--bg-canvas) !important;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        color: var(--text-main);
+    }
+
+    /* Minimalist Header with Left Emerald Accent */
+    .doctor-header-clean {
+        background: #FFFFFF;
+        border-radius: var(--radius-lg);
+        padding: 30px;
+        box-shadow: var(--card-shadow);
+        border: 1px solid var(--border-soft);
+        border-left: 5px solid var(--brand-green);
+        margin-bottom: 25px;
+    }
+
+    /* KPI Summary Cards */
+    .kpi-card {
+        background: #FFFFFF;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-soft);
+        border-bottom: 3px solid #CBD5E1;
+        padding: 22px;
+        box-shadow: var(--card-shadow);
+        transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+        .kpi-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 35px rgba(46, 125, 50, 0.1);
+            border-color: #81C784;
+            border-bottom-color: var(--brand-green);
+        }
+
+    /* Quick Action Hub Buttons */
+    .action-hub-btn {
+        background: #FFFFFF;
+        border: 1px solid var(--border-soft);
+        border-radius: 14px;
+        padding: 16px 20px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        text-decoration: none;
+        color: var(--text-main);
+        font-weight: 700;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02);
+    }
+
+        .action-hub-btn:hover {
+            background: var(--brand-green);
+            color: #FFFFFF !important;
+            border-color: var(--brand-green);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(46, 125, 50, 0.25);
+        }
+
+            .action-hub-btn:hover .action-icon {
+                background: rgba(255, 255, 255, 0.2) !important;
+                color: #FFFFFF !important;
+            }
+
+    /* Modern Table Card Container */
+    .doctor-table-card {
+        background: var(--card-bg);
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border-soft);
+        box-shadow: var(--card-shadow);
+        overflow: hidden;
+    }
+
+    .table th {
+        background-color: #F8FAF9;
+        color: var(--text-main);
+        font-weight: 700;
+        border-bottom: 2px solid var(--border-soft);
+        padding: 16px 20px;
+        font-size: 0.82rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .table td {
+        padding: 16px 20px;
+        vertical-align: middle;
+        font-size: 0.9rem;
+        border-bottom: 1px solid #F1F5F9;
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: #F4FBF4;
+        transition: background-color 0.2s ease;
+    }
+
+    /* Search Box Styling */
+    .search-input-group {
+        position: relative;
+    }
+
+        .search-input-group input {
+            border-radius: 30px;
+            padding-left: 45px;
+            padding-right: 20px;
+            border: 1px solid var(--border-soft);
+            height: 48px;
+            font-size: 0.9rem;
+            background: #F8FAF9;
+            transition: all 0.2s ease;
+        }
+
+            .search-input-group input:focus {
+                background: #FFFFFF;
+                border-color: var(--brand-green);
+                box-shadow: 0 0 0 4px rgba(46, 125, 50, 0.1);
+            }
+
+        .search-input-group i {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+</style>
+
+<div class="container-fluid px-4 py-4">
+
+    <!-- 1. Header Section with Typewriter Effect -->
+    <div class="doctor-header-clean d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-4" data-aos="fade-down" data-aos-duration="700">
+        <div>
+            <div class="mb-2" style="background: var(--accent-mint); color: var(--brand-green); padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; display:inline-block; font-weight: 700; border: 1px solid #C8E6C9;">
+                <i class="fa-solid fa-user-doctor me-1"></i> Clinical Command Center
+            </div>
+            <h2 class="fw-extrabold text-dark mb-1" style="font-size: 1.8rem;">
+                Welcome, Dr. <span id="typedDoctorName">@doctorName</span>
+            </h2>
+            <p class="text-muted mb-0 fs-8">Manage patient queues, clinical EMR workstations, prescriptions, and ward telemetry from a single hub.</p>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+            <a asp-controller="Doctor" asp-action="OPDDesk" class="btn btn-success rounded-pill px-4 py-2.5 fw-bold fs-8 shadow-sm" style="background: var(--brand-green); border: none;">
+                <i class="fa-solid fa-stethoscope me-1"></i> Open OPD Desk
+            </a>
+            <a asp-controller="Doctor" asp-action="Schedule" class="btn btn-outline-success rounded-pill px-4 py-2.5 fw-bold fs-8 shadow-sm bg-white border-2">
+                <i class="fa-regular fa-calendar-days me-1"></i> My Schedule
+            </a>
+        </div>
+    </div>
+
+    <!-- 2. KPI Summary Telemetry Cards -->
+    <div class="row g-4 mb-4" data-aos="fade-up" data-aos-duration="800">
+        <div class="col-sm-6 col-xl-4">
+            <div class="kpi-card d-flex align-items-center gap-3">
+                <div class="bg-success bg-opacity-10 text-success rounded-3 d-flex align-items-center justify-content-center border border-success border-opacity-25" style="width: 52px; height: 52px; font-size: 1.3rem;">
+                    <i class="fa-solid fa-calendar-check"></i>
+                </div>
+                <div>
+                    <span class="text-muted fs-9 text-uppercase fw-bold d-block">Today's Appointments</span>
+                    <h3 class="fw-extrabold text-dark mb-0">@(Model != null ? Model.Count() : 0)</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-4">
+            <div class="kpi-card d-flex align-items-center gap-3" style="border-left-color: #00838F;">
+                <div class="bg-info bg-opacity-10 text-info rounded-3 d-flex align-items-center justify-content-center border border-info border-opacity-25" style="width: 52px; height: 52px; font-size: 1.3rem;">
+                    <i class="fa-solid fa-bed-pulse"></i>
+                </div>
+                <div>
+                    <span class="text-muted fs-9 text-uppercase fw-bold d-block">IPD Ward Patients</span>
+                    <h3 class="fw-extrabold text-dark mb-0">@(ViewBag.IpatientsCount ?? 3)</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-4">
+            <div class="kpi-card d-flex align-items-center gap-3" style="border-left-color: #E65100;">
+                <div class="bg-warning bg-opacity-10 text-warning rounded-3 d-flex align-items-center justify-content-center border border-warning border-opacity-25" style="width: 52px; height: 52px; font-size: 1.3rem;">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <div>
+                    <span class="text-muted fs-9 text-uppercase fw-bold d-block">Critical Vitals Alert</span>
+                    <h3 class="fw-extrabold text-dark mb-0">@(ViewBag.CriticalCount ?? 1)</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Quick Action Hub Shortcuts -->
+    <div class="row g-3 mb-4" data-aos="fade-up" data-aos-duration="850">
+        <div class="col-12 col-md-4">
+            <a asp-controller="Doctor" asp-action="OPDDesk" class="action-hub-btn">
+                <div class="action-icon p-2.5 rounded-circle bg-success bg-opacity-10 text-success">
+                    <i class="fa-solid fa-laptop-medical fs-5"></i>
+                </div>
+                <div>
+                    <span class="d-block fs-8">OPD Clinical Desk</span>
+                    <small class="text-muted fw-normal fs-9">Examine patients & write Rx</small>
+                </div>
+            </a>
+        </div>
+        <div class="col-12 col-md-4">
+            <a asp-controller="Nursing" asp-action="IPDCareChart" class="action-hub-btn">
+                <div class="action-icon p-2.5 rounded-circle bg-info bg-opacity-10 text-info">
+                    <i class="fa-solid fa-clipboard-user fs-5"></i>
+                </div>
+                <div>
+                    <span class="d-block fs-8">IPD Inpatient Chart</span>
+                    <small class="text-muted fw-normal fs-9">Supervise ward beds & notes</small>
+                </div>
+            </a>
+        </div>
+        <div class="col-12 col-md-4">
+            <a asp-controller="Doctor" asp-action="Schedule" class="action-hub-btn">
+                <div class="action-icon p-2.5 rounded-circle bg-primary bg-opacity-10 text-primary">
+                    <i class="fa-solid fa-calendar-days fs-5"></i>
+                </div>
+                <div>
+                    <span class="d-block fs-8">Doctor Timetable</span>
+                    <small class="text-muted fw-normal fs-9">Check OPD shift timings</small>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- 4. Today's Appointments Table Card with Search Bar -->
+    <div class="doctor-table-card" data-aos="fade-up" data-aos-duration="900">
+        <div class="p-4 border-bottom bg-light d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <h5 class="fw-bold text-dark m-0 fs-8"><i class="fa-solid fa-user-clock text-success me-2"></i> Today's Patient Queue & Appointments</h5>
+                <small class="text-muted">Live appointments synchronized from database booking logs</small>
+            </div>
+
+            <!-- Live Search Bar -->
+            <div style="width: 300px;">
+                <div class="search-input-group">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="appointmentSearch" class="form-control" placeholder="Search patient name...">
+                </div>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle" id="appointmentTable">
+                <thead>
+                    <tr>
+                        <th>Patient Name</th>
+                        <th>Appointment Date</th>
+                        <th>Status</th>
+                        <th class="text-end">Quick Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var appt in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="bg-success bg-opacity-10 text-success rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 35px; height: 35px; font-size: 0.85rem;">
+                                            @(appt.Patient?.FullName?.Substring(0, 1).ToUpper() ?? "P")
+                                        </div>
+                                        <div>
+                                            <strong class="text-dark d-block">@(appt.Patient?.FullName ?? "Walk-in Patient")</strong>
+                                            <small class="text-muted">#APT-@appt.AppointmentId</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="fw-semibold text-dark"><i class="fa-regular fa-calendar me-1 text-success"></i> @appt.AppointmentDate.ToString("dd MMM yyyy, hh:mm tt")</span>
+                                </td>
+                                <td>
+                                    <span class="badge px-3 py-1.5 rounded-pill fw-bold fs-9 shadow-sm" style="background: #E8F5E9; color: #2E7D32; border: 1px solid #C8E6C9;">
+                                        <i class="fa-solid fa-circle-check me-1"></i> @appt.Status
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    <a asp-controller="Doctor" asp-action="OPDDesk" asp-route-patientId="@appt.PatientId" class="btn btn-success btn-sm fw-bold px-3 py-1.5 rounded-pill fs-9" style="background: var(--brand-green); border: none;">
+                                        <i class="fa-solid fa-stethoscope me-1"></i> Open EMR Desk
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center py-5">
+                                <div class="fs-1 text-muted mb-2"><i class="fa-solid fa-calendar-xmark text-success opacity-50"></i></div>
+                                <h5 class="fw-bold text-dark">No Appointments Scheduled Today</h5>
+                                <p class="text-muted fs-8 mb-0">Patients booked for consultation will appear here automatically.</p>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- AOS, Typewriter & SweetAlert Scripts -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdn.jsdelivr.net/npm/typed.js@2.0.12"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        AOS.init({ once: true, offset: 50 });
+
+        // Initialize Typed.js Effect for Doctor Name
+        new Typed('#typedDoctorName', {
+            strings: ['@doctorName', 'Specialist Consultant', 'Clinical Lead'],
+            typeSpeed: 60,
+            backSpeed: 40,
+            loop: true
+        });
+
+        // Live Search Filter Script
+        const searchInput = document.getElementById('appointmentSearch');
+        if(searchInput) {
+            searchInput.addEventListener('keyup', function() {
+                let filter = searchInput.value.toLowerCase();
+                let rows = document.querySelectorAll('#appointmentTable tbody tr');
+
+                rows.forEach(row => {
+                    let text = row.textContent.toLowerCase();
+                    if(text.includes(filter)) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            });
+        }
+    });
+</script>

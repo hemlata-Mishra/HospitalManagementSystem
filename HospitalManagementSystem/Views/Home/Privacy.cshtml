@@ -1,0 +1,276 @@
+﻿@{
+    ViewData["Title"] = "Comprehensive Privacy Policy & Patient Data Protection | LifeCare Hospital";
+}
+
+<!--=========================================================================
+      PRIVACY POLICY CUSTOM STYLESHEET (Clean & Minimalist Layout)
+==========================================================================-->
+<style>
+    @@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+
+    .privacy-viewport {
+        background: radial-gradient(circle at 10% 20%, #E8F5E9 0%, #F4FBF4 70%);
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        color: #081C15;
+        padding: 30px 0 80px;
+    }
+
+    .glass-policy-card {
+        background: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-radius: 20px;
+        border: 1.5px solid #C8E6C9;
+        box-shadow: 0 10px 30px rgba(8, 28, 21, 0.05);
+        padding: 38px;
+        margin-bottom: 25px;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+        .glass-policy-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 38px rgba(46, 125, 50, 0.1);
+            border-color: #2E7D32;
+        }
+
+    .policy-icon-box {
+        width: 50px;
+        height: 50px;
+        background: rgba(46, 125, 50, 0.1);
+        border: 1.5px solid #2E7D32;
+        color: #2E7D32;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        margin-bottom: 20px;
+    }
+
+    .policy-list {
+        list-style: none;
+        padding-left: 0;
+    }
+
+        .policy-list li {
+            position: relative;
+            padding-left: 28px;
+            margin-bottom: 12px;
+            color: #4A6055;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+            .policy-list li::before {
+                content: '✔';
+                position: absolute;
+                left: 0;
+                top: 0;
+                color: #2E7D32;
+                font-weight: 800;
+            }
+
+    .contact-box {
+        background: #F4FBF4;
+        border: 1.5px dashed #2E7D32;
+        border-radius: 16px;
+        padding: 24px;
+        margin-top: 20px;
+    }
+
+    .section-subheading {
+        color: #1B4D3E;
+        font-weight: 700;
+        font-size: 1.1rem;
+        margin-top: 22px;
+        margin-bottom: 10px;
+    }
+</style>
+
+<div class="privacy-viewport">
+    <div class="container">
+
+        <!-- Breadcrumb & Clean Header Title -->
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 pb-2 border-bottom border-success border-opacity-25" data-aos="fade-down">
+            <div>
+                <nav aria-label="breadcrumb" class="mb-1">
+                    <ol class="breadcrumb mb-0 fs-8">
+                        <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index" class="text-success text-decoration-none fw-bold">Home</a></li>
+                        <li class="breadcrumb-item active text-muted" aria-current="page">Privacy Policy</li>
+                    </ol>
+                </nav>
+                <h2 class="fw-extrabold text-dark m-0" style="letter-spacing: -0.5px;">Comprehensive Patient Privacy Policy</h2>
+            </div>
+            <div class="mt-2 mt-md-0">
+                <span class="badge bg-success-subtle text-success border border-success px-3 py-2 rounded-pill fw-bold fs-8">
+                    <i class="fa-solid fa-shield-halved me-1"></i> HIPAA & DPDP Compliant
+                </span>
+            </div>
+        </div>
+
+        <div class="row g-4">
+
+            <!-- SECTION 1: INTRODUCTION & SCOPE -->
+            <div class="col-lg-12" data-aos="fade-up" data-aos-delay="100">
+                <div class="glass-policy-card">
+                    <div class="policy-icon-box">
+                        <i class="fa-solid fa-scale-balanced"></i>
+                    </div>
+                    <h3 class="fw-bold text-dark mb-3">1. Introduction, Scope, and Legal Regulatory Framework</h3>
+                    <p class="text-muted leading-relaxed mb-3">
+                        LifeCare Hospital & Research Centre ("we," "our," or "the hospital") operates as a premier tertiary-care and research institution located in Sector-62, Noida. This Privacy Policy governs all interactions across our physical premises, digital web portals, mobile check-in interfaces, NABL-certified pathology networks, and digital OPD token generation systems.
+                    </p>
+                    <p class="text-muted leading-relaxed m-0">
+                        We adhere stringently to national and international healthcare data regulations, including the Digital Personal Data Protection (DPDP) Act, guidelines established by the National Medical Commission (NMC), and international health information security standards. By utilizing our services, booking appointments, or accessing your UHID records, you consent to the data practices described herein.
+                    </p>
+                </div>
+            </div>
+
+            <!-- SECTION 2: CATEGORIES OF INFORMATION COLLECTED -->
+            <div class="col-lg-12" data-aos="fade-up" data-aos-delay="200">
+                <div class="glass-policy-card">
+                    <div class="policy-icon-box">
+                        <i class="fa-solid fa-folder-open"></i>
+                    </div>
+                    <h3 class="fw-bold text-dark mb-3">2. Categories of Information We Collect</h3>
+                    <p class="text-muted leading-relaxed mb-3">
+                        To provide uncompromised medical care, accurate emergency triage, and seamless hospital management, we collect specific categories of identifiable and clinical information:
+                    </p>
+
+                    <h5 class="section-subheading">A. Personal Identifiable Information (PII)</h5>
+                    <ul class="policy-list">
+                        <li>Full legal name, date of birth, age, and biological gender.</li>
+                        <li>Government-issued identification proofs required for official hospital admission and UHID creation.</li>
+                        <li>Residential address, active telephone numbers, and electronic mail addresses for emergency dispatch and billing alerts.</li>
+                    </ul>
+
+                    <h5 class="section-subheading">B. Protected Health Information (PHI) & Clinical Data</h5>
+                    <ul class="policy-list">
+                        <li>Past medical history, surgical records, chronic ailments, and documented drug allergies.</li>
+                        <li>Physician consultation notes, daily nursing vitals charts, and ICU ventilator monitoring telemetry.</li>
+                        <li>NABL-certified diagnostic lab reports, radiological scans (X-Ray, MRI, CT), and pharmacy dispense logs.</li>
+                    </ul>
+
+                    <h5 class="section-subheading">C. Technical & Session Telemetry</h5>
+                    <ul class="policy-list">
+                        <li>IP addresses, browser signatures, device identifiers, and session timestamps when accessing our patient portal.</li>
+                        <li>OPD token booking logs, digital queue tracking metrics, and encrypted user credentials.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- SECTION 3: PURPOSE OF DATA UTILIZATION -->
+            <div class="col-md-6" data-aos="fade-up" data-aos-delay="300">
+                <div class="glass-policy-card h-100">
+                    <div class="policy-icon-box">
+                        <i class="fa-solid fa-stethoscope"></i>
+                    </div>
+                    <h4 class="fw-bold text-dark mb-3">3. Purpose of Data Processing</h4>
+                    <p class="text-muted fs-7 mb-3">Your data is processed strictly for legitimate clinical and operational objectives:</p>
+                    <ul class="policy-list">
+                        <li><strong>Clinical Diagnosis & Treatment:</strong> Empowering senior specialist consultants to make informed life-saving decisions.</li>
+                        <li><strong>Queue & Token Automation:</strong> Generating digital OPD passes to eliminate physical waiting congestion.</li>
+                        <li><strong>Emergency Triage:</strong> Immediate sharing of emergency medical history with 108 ambulance crews and ICU specialists.</li>
+                        <li><strong>Billing & Compliance:</strong> Transparent itemized billing, insurance claim processing, and statutory health reporting.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- SECTION 4: DATA SHARING & THIRD-PARTY DISCLOSURE -->
+            <div class="col-md-6" data-aos="fade-up" data-aos-delay="400">
+                <div class="glass-policy-card h-100">
+                    <div class="policy-icon-box">
+                        <i class="fa-solid fa-share-nodes"></i>
+                    </div>
+                    <h4 class="fw-bold text-dark mb-3">4. Disclosure & Sharing of Data</h4>
+                    <p class="text-muted fs-7 mb-3">We maintain a strict 'No-Sale' policy regarding personal data. Information is shared only under rigid conditions:</p>
+                    <ul class="policy-list">
+                        <li><strong>Care Team Collaboration:</strong> Shared internally among assigned doctors, surgeons, nurses, and lab technicians involved in your treatment.</li>
+                        <li><strong>Legal & Statutory Mandates:</strong> Disclosure to law enforcement agencies or public health authorities when legally subpoenaed or during public health emergencies.</li>
+                        <li><strong>Insurance Partners:</strong> Shared with verified third-party TPA (Third Party Administrator) insurance providers solely for cashless medical claim settlements upon your written authorization.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- SECTION 5: ADVANCED CYBERSECURITY & RETENTION -->
+            <div class="col-lg-12" data-aos="fade-up" data-aos-delay="500">
+                <div class="glass-policy-card">
+                    <div class="policy-icon-box">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <h3 class="fw-bold text-dark mb-3">5. Cybersecurity Architecture & Data Retention</h3>
+                    <p class="text-muted leading-relaxed mb-3">
+                        LifeCare Hospital implements multilayered cybersecurity defenses to safeguard digital and physical archives against breach, theft, or accidental loss.
+                    </p>
+
+                    <div class="row g-3 my-3">
+                        <div class="col-md-4">
+                            <div class="p-3 bg-white rounded-3 border h-100">
+                                <h6 class="fw-bold text-success mb-1"><i class="fa-solid fa-lock me-2"></i>End-to-End Encryption</h6>
+                                <p class="text-muted fs-8 m-0">Data in transit is protected using SSL/TLS protocols, while data at rest utilizes AES-256 bit encryption algorithms.</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-3 bg-white rounded-3 border h-100">
+                                <h6 class="fw-bold text-success mb-1"><i class="fa-solid fa-user-lock me-2"></i>Access Control</h6>
+                                <p class="text-muted fs-8 m-0">Rigorous role-based permissions ensure administrative and clinical personnel access only the data necessary for their duties.</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-3 bg-white rounded-3 border h-100">
+                                <h6 class="fw-bold text-success mb-1"><i class="fa-solid fa-clock-rotate-left me-2"></i>Retention Periods</h6>
+                                <p class="text-muted fs-8 m-0">Medical records are archived securely in accordance with statutory medical council guidelines (typically retained for a minimum of 7-10 years).</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 6: PATIENT RIGHTS -->
+            <div class="col-lg-12" data-aos="fade-up" data-aos-delay="600">
+                <div class="glass-policy-card">
+                    <div class="policy-icon-box">
+                        <i class="fa-solid fa-user-check"></i>
+                    </div>
+                    <h3 class="fw-bold text-dark mb-3">6. Your Rights as a Patient</h3>
+                    <p class="text-muted leading-relaxed mb-3">
+                        Under contemporary healthcare privacy standards, you maintain the following actionable rights regarding your personal health records:
+                    </p>
+                    <ul class="policy-list">
+                        <li><strong>Right to Access:</strong> You can request certified copies of your medical history, discharge summaries, and diagnostic reports through our UHID portal or medical records department.</li>
+                        <li><strong>Right to Correction:</strong> If you discover inaccuracies in your personal demographic or contact details, you can request immediate rectification.</li>
+                        <li><strong>Right to Withdraw Consent:</strong> You may opt-out of optional non-clinical communications or marketing alerts at any time without impacting your active medical treatment.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- SECTION 7: GRIEVANCE REDRESSAL OFFICER -->
+            <div class="col-lg-12" data-aos="fade-up" data-aos-delay="700">
+                <div class="glass-policy-card">
+                    <div class="policy-icon-box">
+                        <i class="fa-solid fa-headset"></i>
+                    </div>
+                    <h3 class="fw-bold text-dark mb-3">7. Privacy Grievance Redressal & Contact Officer</h3>
+                    <p class="text-muted leading-relaxed mb-3">
+                        If you have inquiries, complaints, or suspected data security concerns regarding how your health information is handled, please contact our designated Data Protection & Grievance Officer immediately:
+                    </p>
+
+                    <div class="contact-box d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+                        <div>
+                            <h5 class="fw-bold text-dark mb-1">Dr. Alok Verma (Chief Data Protection Officer)</h5>
+                            <p class="text-muted fs-7 m-0">LifeCare Hospital & Research Centre, Institutional Area, Sector-62, Noida, UP - 201309</p>
+                            <small class="text-success fw-bold">Helpline: +91 98765-43210 (Ext. 402)</small>
+                        </div>
+                        <div>
+                            <a href="mailto:privacy@lifecarehospital.com" class="btn btn-success rounded-pill px-4 py-3 fw-bold fs-8 text-decoration-none shadow-sm">
+                                <i class="fa-solid fa-paper-plane me-1"></i> privacy@lifecarehospital.com
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</div>

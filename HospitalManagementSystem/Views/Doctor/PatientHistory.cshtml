@@ -1,0 +1,336 @@
+﻿@model IEnumerable<HospitalManagementSystem.Models.Prescription>
+
+@{
+    ViewData["Title"] = "Patient Medical History & Prescriptions - LifeCare HMS";
+    Layout = "_Layout";
+    var selectedPatient = ViewBag.SelectedPatient as HospitalManagementSystem.Models.Patient;
+}
+
+<!-- FontAwesome, Google Fonts & AOS -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<style>
+    :root {
+        --brand-green: #2E7D32;
+        --brand-dark: #1B5E20;
+        --accent-mint: #E8F5E9;
+        --bg-canvas: #F8FAF9;
+        --card-bg: #FFFFFF;
+        --text-main: #1E293B;
+        --text-muted: #64748B;
+        --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+        --radius-lg: 20px;
+    }
+
+    body {
+        background-color: var(--bg-canvas) !important;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        color: var(--text-main);
+    }
+
+    .history-header-clean {
+        background: #FFFFFF;
+        border-radius: var(--radius-lg);
+        padding: 30px;
+        box-shadow: var(--card-shadow);
+        border: 1px solid #E2E8F0;
+        border-left: 6px solid var(--brand-green);
+        margin-bottom: 25px;
+    }
+
+    .card-custom {
+        background: var(--card-bg);
+        border-radius: var(--radius-lg);
+        border: 1px solid #E2E8F0;
+        box-shadow: var(--card-shadow);
+        padding: 25px;
+        margin-bottom: 25px;
+    }
+
+    .prescription-card-item {
+        background: #F8FAF9;
+        border: 1px solid #E2E8F0;
+        border-radius: 16px;
+        padding: 20px;
+        margin-bottom: 20px;
+        transition: all 0.25s ease;
+    }
+
+        .prescription-card-item:hover {
+            background: #FFFFFF;
+            border-color: #A5D6A7;
+            box-shadow: 0 10px 25px rgba(46, 125, 50, 0.08);
+        }
+
+    .info-badge {
+        background: var(--accent-mint);
+        color: var(--brand-green);
+        border: 1px solid #C8E6C9;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 700;
+    }
+
+    .form-select {
+        border-radius: 12px;
+        border: 1px solid #E2E8F0;
+        background-color: #F8FAF9;
+    }
+
+        .form-select:focus {
+            border-color: var(--brand-green);
+            box-shadow: 0 0 0 4px rgba(46, 125, 50, 0.1);
+        }
+</style>
+
+<div class="container-fluid px-4 py-4">
+
+    <!-- Header Section -->
+    <div class="history-header-clean d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3" data-aos="fade-down" data-aos-duration="700">
+        <div>
+            <div class="mb-2" style="background: var(--accent-mint); color: var(--brand-green); padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; display:inline-block; font-weight: 700; border: 1px solid #C8E6C9;">
+                <i class="fa-solid fa-file-medical me-1"></i> Doctor EMR & Patient Archive
+            </div>
+            <h2 class="fw-extrabold text-dark mb-1" style="font-size: 1.8rem;">
+                Patient Medical History & <span id="typedTitle" class="text-success"></span>
+            </h2>
+            <p class="text-muted mb-0 fs-8">Select a patient from database to inspect previous electronic prescriptions, diagnosis, and medical notes.</p>
+        </div>
+
+        <div class="d-flex gap-2">
+            <a asp-controller="Doctor" asp-action="OPDDesk" class="btn btn-outline-success rounded-pill px-3 py-2.5 fw-bold fs-8 shadow-sm bg-white border-2">
+                <i class="fa-solid fa-stethoscope me-1"></i> OPD Desk
+            </a>
+            <a asp-controller="Doctor" asp-action="Index" class="btn btn-outline-success rounded-pill px-4 py-2.5 fw-bold fs-8 shadow-sm bg-white border-2">
+                <i class="fa-solid fa-arrow-left me-1"></i> Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Patient Selector Toolbar -->
+    <div class="card-custom mb-4" data-aos="fade-up" data-aos-duration="750">
+        <h5 class="fw-bold text-dark mb-3 fs-8"><i class="fa-solid fa-magnifying-glass text-success me-2"></i> Select Patient to View History</h5>
+        <form method="get" asp-controller="Doctor" asp-action="PatientHistory" class="row g-3 align-items-center">
+            <div class="col-md-8">
+                <select name="patientId" class="form-select py-2.5 fs-8" required onchange="this.form.submit()">
+                    <option value="">-- Choose Patient by UHID & Name --</option>
+                    @if (ViewBag.Patients != null)
+                    {
+                        foreach (var p in ViewBag.Patients)
+                        {
+                            bool isSelected = selectedPatient != null && selectedPatient.PatientId == p.PatientId;
+                            if (isSelected)
+                            {
+                                <option value="@p.PatientId" selected="selected">@p.UHID - @p.FullName (Age: @p.Age, Mob: @p.Mobile)</option>
+                            }
+                            else
+                            {
+                                <option value="@p.PatientId">@p.UHID - @p.FullName (Age: @p.Age, Mob: @p.Mobile)</option>
+                            }
+                        }
+                    }
+                </select>
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-success rounded-pill px-4 py-2.5 fw-bold fs-8 shadow-sm w-100" style="background: var(--brand-green); border: none;">
+                    <i class="fa-solid fa-filter me-1"></i> Load Medical Records
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Selected Patient Profile Summary Card -->
+    @if (selectedPatient != null)
+    {
+        <div class="card-custom py-3 px-4 mb-4 border-success border-opacity-25 bg-success bg-opacity-10" data-aos="fade-up" data-aos-duration="800">
+            <div class="row align-items-center g-3">
+                <div class="col-md-3">
+                    <span class="d-block text-muted fs-9 fw-bold text-uppercase">Patient UHID</span>
+                    <strong class="text-success fs-7">@selectedPatient.UHID</strong>
+                </div>
+                <div class="col-md-3">
+                    <span class="d-block text-muted fs-9 fw-bold text-uppercase">Full Name</span>
+                    <strong class="text-dark fs-7">@selectedPatient.FullName</strong>
+                </div>
+                <div class="col-md-3">
+                    <span class="d-block text-muted fs-9 fw-bold text-uppercase">Gender & Age</span>
+                    <strong class="text-dark fs-7">@selectedPatient.Gender, @selectedPatient.Age Yrs</strong>
+                </div>
+                <div class="col-md-3">
+                    <span class="d-block text-muted fs-9 fw-bold text-uppercase">Mobile Number</span>
+                    <strong class="text-dark fs-7">@selectedPatient.Mobile</strong>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Prescriptions List Section -->
+    <div class="card-custom" data-aos="fade-up" data-aos-duration="850">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h5 class="fw-bold text-dark mb-0 fs-8"><i class="fa-solid fa-file-prescription text-success me-2"></i> Prescribed Clinical Records</h5>
+            <span class="info-badge">
+                Total Records: @(Model != null ? Model.Count() : 0)
+            </span>
+        </div>
+
+        @if (selectedPatient == null)
+        {
+            <div class="text-center py-5 text-muted">
+                <i class="fa-solid fa-user-clock fs-1 mb-2 text-success opacity-50"></i>
+                <h5 class="fw-bold text-dark mt-2">No Patient Selected</h5>
+                <p class="fs-8 mb-0">Please choose a patient from the dropdown above to load their complete medical history.</p>
+            </div>
+        }
+        else if (Model != null && Model.Any())
+        {
+            <div class="prescriptions-list">
+                @foreach (var rx in Model)
+                {
+                    <div class="prescription-card-item">
+
+                        <!-- Screen Header View -->
+                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center border-bottom pb-3 mb-3 gap-2">
+                            <div>
+                                <span class="badge bg-success text-white px-3 py-2 rounded-pill fw-bold fs-9 me-2">
+                                    <i class="fa-solid fa-receipt me-1"></i> Rx ID: #@rx.PrescriptionId
+                                </span>
+                                <span class="text-muted fs-9"><i class="fa-regular fa-calendar-days me-1"></i> @rx.DatePrescribed.ToString("dd MMM yyyy, hh:mm tt")</span>
+                            </div>
+                            <div>
+                                <button type="button" class="btn btn-success btn-sm rounded-pill px-4 fw-bold fs-9" onclick="printPrescription('@rx.PrescriptionId')">
+                                    <i class="fa-solid fa-print me-1"></i> Print Official E-Rx
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Screen Details View -->
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <div class="bg-white p-3 rounded-3 border h-100">
+                                    <span class="d-block text-muted fs-9 fw-bold text-uppercase mb-1">Diagnosis & Complaints</span>
+                                    <p class="text-dark fs-8 mb-0 fw-semibold">@rx.Diagnosis</p>
+                                </div>
+                            </div>
+                            <div class="col-md-5">
+                                <div class="bg-white p-3 rounded-3 border h-100">
+                                    <span class="d-block text-muted fs-9 fw-bold text-uppercase mb-1">Medications & Dosage</span>
+                                    <p class="text-success fs-8 mb-0 fw-bold" style="white-space: pre-line;">@rx.MedicinesList</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="bg-white p-3 rounded-3 border h-100">
+                                    <span class="d-block text-muted fs-9 fw-bold text-uppercase mb-1">Instructions / Advice</span>
+                                    <p class="text-dark fs-9 mb-0">@rx.Instructions</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Real Hospital Letterhead Template for Printing (Hidden on screen) -->
+                        <div id="print-section-@rx.PrescriptionId" class="d-none">
+                            <div style="font-family: 'Plus Jakarta Sans', Arial, sans-serif; padding: 30px; background: #ffffff; color: #1E293B; max-width: 800px; margin: 0 auto;">
+
+                                <!-- Hospital Letterhead Header -->
+                                <div style="border-bottom: 3px solid #2E7D32; padding-bottom: 15px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
+                                    <div>
+                                        <h2 style="color: #2E7D32; margin: 0; font-weight: 800; font-size: 22px;">LIFECARE SUPER SPECIALITY HOSPITAL</h2>
+                                        <p style="margin: 3px 0 0 0; font-size: 11px; color: #555;">Sector-62, Noida, UP | Emergency Helpline: 108 | Ph: +91 98765-43210</p>
+                                    </div>
+                                    <div style="text-align: right;">
+                                        <span style="background: #E8F5E9; color: #2E7D32; border: 1px solid #C8E6C9; padding: 6px 14px; font-weight: bold; border-radius: 20px; font-size: 11px; letter-spacing: 0.5px;">OFFICIAL E-RX</span>
+                                    </div>
+                                </div>
+
+                                <!-- Patient Metadata Box -->
+                                <div style="background: #F8FAF9; border: 1px solid #E2E8F0; padding: 14px; border-radius: 8px; margin-bottom: 20px; font-size: 12px;">
+                                    <table style="width: 100%; border-collapse: collapse;">
+                                        <tr>
+                                            <td style="padding: 4px 0;"><strong>Patient Name:</strong> @selectedPatient.FullName</td>
+                                            <td style="padding: 4px 0;"><strong>UHID Code:</strong> @selectedPatient.UHID</td>
+                                            <td style="padding: 4px 0;"><strong>Date:</strong> @rx.DatePrescribed.ToString("dd MMM yyyy, hh:mm tt")</td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding: 4px 0;"><strong>Age / Gender:</strong> @selectedPatient.Age Yrs / @selectedPatient.Gender</td>
+                                            <td style="padding: 4px 0;"><strong>Contact Mobile:</strong> @selectedPatient.Mobile</td>
+                                            <td style="padding: 4px 0;"><strong>Prescription Ref:</strong> #@rx.PrescriptionId</td>
+                                        </tr>
+                                    </table>
+                                </div>
+
+                                <!-- Clinical Diagnosis Section -->
+                                <div style="margin-bottom: 20px;">
+                                    <h4 style="color: #1B5E20; border-bottom: 1px solid #E2E8F0; padding-bottom: 6px; font-size: 14px; text-transform: uppercase; margin-bottom: 8px;">Clinical Diagnosis & Complaints</h4>
+                                    <p style="font-size: 13px; color: #334155; margin: 0; font-weight: 500;">@rx.Diagnosis</p>
+                                </div>
+
+                                <!-- Rx Symbol & Medications Section -->
+                                <div style="margin-bottom: 25px; min-height: 220px;">
+                                    <h3 style="color: #2E7D32; font-size: 26px; margin: 0 0 10px 0; font-family: serif;">℞</h3>
+                                    <div style="font-size: 13px; color: #0F172A; line-height: 1.8; white-space: pre-line; font-weight: 600;">@rx.MedicinesList</div>
+                                </div>
+
+                                <!-- Instructions / Advice Section -->
+                                <div style="margin-bottom: 40px; font-size: 12px; background: #FFF9C4; padding: 12px; border-left: 4px solid #FBC02D; border-radius: 4px;">
+                                    <strong style="color: #F57F17;">Advice & Follow-up Instructions:</strong> @rx.Instructions
+                                </div>
+
+                                <!-- Doctor Sign-off Footer -->
+                                <div style="display: flex; justify-content: space-between; align-items: flex-end; border-top: 1px solid #E2E8F0; pt-3; margin-top: 30px; padding-top: 15px;">
+                                    <div style="font-size: 10px; color: #64748B;">
+                                        <p style="margin: 0;">This is a digitally verified computer-generated E-prescription.</p>
+                                        <p style="margin: 0;">LifeCare Hospital Management Intelligence System.</p>
+                                    </div>
+                                    <div style="text-align: right;">
+                                        <div style="font-family: 'Brush Script MT', cursive; font-size: 22px; color: #2E7D32; font-weight: bold;">Dr. Amit Sharma</div>
+                                        <div style="font-size: 11px; color: #1E293B; font-weight: bold;">Senior Consultant (Cardiology)</div>
+                                        <div style="font-size: 10px; color: #64748B;">Reg. No: MCI-2024-88910</div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5 text-muted">
+                <i class="fa-solid fa-folder-open fs-1 mb-2 text-success opacity-50"></i>
+                <h5 class="fw-bold text-dark mt-2">No Medical Records Found</h5>
+                <p class="fs-8 mb-0">No prescriptions have been recorded yet for @selectedPatient.FullName.</p>
+            </div>
+        }
+    </div>
+
+</div>
+
+<!-- Scripts -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/typed.js@2.0.12"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        AOS.init({ once: true, offset: 50 });
+
+        new Typed('#typedTitle', {
+            strings: ['Consultation Reports', 'E-Prescriptions Archive', 'Clinical Records'],
+            typeSpeed: 60,
+            backSpeed: 40,
+            loop: true
+        });
+    });
+
+    function printPrescription(rxId) {
+        var printContents = document.getElementById('print-section-' + rxId).innerHTML;
+        var originalContents = document.body.innerHTML;
+
+        document.body.innerHTML = printContents;
+        window.print();
+        document.body.innerHTML = originalContents;
+        window.location.reload();
+    }
+</script>

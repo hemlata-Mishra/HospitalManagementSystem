@@ -1,0 +1,372 @@
+﻿@model IEnumerable<HospitalManagementSystem.Models.PatientVitals>
+@using Microsoft.AspNetCore.Http
+
+@{
+    ViewData["Title"] = "Nursing & Clinical Care Hub - LifeCare HMS";
+    Layout = "_Layout";
+
+    var nurseName = Context.Session.GetString("FullName") ?? "Clinical Nurse";
+}
+
+<!-- FontAwesome & Google Fonts -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!-- AOS Animation Library CSS -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
+<!-- SweetAlert2 for Interactive Prompts -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<style>
+    :root {
+        --brand-green: #2E7D32;
+        --brand-dark: #1B5E20;
+        --accent-mint: #E8F5E9;
+        --bg-canvas: #F8FAF9;
+        --card-bg: #FFFFFF;
+        --text-main: #1E293B;
+        --text-muted: #64748B;
+        --border-soft: #E2E8F0;
+        --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
+        --radius-lg: 20px;
+        --radius-md: 16px;
+    }
+
+    body {
+        background-color: var(--bg-canvas) !important;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        color: var(--text-main);
+    }
+
+    .nursing-header-clean {
+        background: #FFFFFF;
+        border-radius: var(--radius-lg);
+        padding: 30px;
+        box-shadow: var(--card-shadow);
+        border: 1px solid var(--border-soft);
+        border-left: 5px solid var(--brand-green);
+        margin-bottom: 25px;
+    }
+
+    .kpi-card {
+        background: #FFFFFF;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-soft);
+        border-bottom: 3px solid #CBD5E1;
+        padding: 22px;
+        box-shadow: var(--card-shadow);
+        transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+        .kpi-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(46, 125, 50, 0.08);
+            border-color: #81C784;
+            border-bottom-color: var(--brand-green);
+        }
+
+    .action-hub-btn {
+        background: #FFFFFF;
+        border: 1px solid var(--border-soft);
+        border-radius: 14px;
+        padding: 16px 20px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        text-decoration: none;
+        color: var(--text-main);
+        font-weight: 700;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02);
+    }
+
+        .action-hub-btn:hover {
+            background: var(--brand-green);
+            color: #FFFFFF !important;
+            border-color: var(--brand-green);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(46, 125, 50, 0.25);
+        }
+
+            .action-hub-btn:hover .action-icon {
+                background: rgba(255, 255, 255, 0.2) !important;
+                color: #FFFFFF !important;
+            }
+
+    .nursing-table-card {
+        background: var(--card-bg);
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border-soft);
+        box-shadow: var(--card-shadow);
+        overflow: hidden;
+    }
+
+    .table th {
+        background-color: #F8FAF9;
+        color: var(--text-main);
+        font-weight: 700;
+        border-bottom: 2px solid var(--border-soft);
+        padding: 16px 20px;
+        font-size: 0.82rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .table td {
+        padding: 16px 20px;
+        vertical-align: middle;
+        font-size: 0.9rem;
+        border-bottom: 1px solid #F1F5F9;
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: #F4FBF4;
+        transition: background-color 0.2s ease;
+    }
+
+    .search-input-group {
+        position: relative;
+    }
+
+        .search-input-group input {
+            border-radius: 30px;
+            padding-left: 45px;
+            padding-right: 20px;
+            border: 1px solid var(--border-soft);
+            height: 48px;
+            font-size: 0.9rem;
+            background: #F8FAF9;
+            transition: all 0.2s ease;
+        }
+
+            .search-input-group input:focus {
+                background: #FFFFFF;
+                border-color: var(--brand-green);
+                box-shadow: 0 0 0 4px rgba(46, 125, 50, 0.1);
+            }
+
+        .search-input-group i {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+</style>
+
+<div class="container-fluid px-4 py-4">
+
+    <!-- 1. Header Section -->
+    <div class="nursing-header-clean d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-4" data-aos="fade-down" data-aos-duration="700">
+        <div>
+            <div class="mb-2" style="background: var(--accent-mint); color: var(--brand-green); padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; display:inline-block; font-weight: 700; border: 1px solid #C8E6C9;">
+                <i class="fa-solid fa-user-nurse me-1"></i> Nursing & Clinical Care Hub
+            </div>
+            <h2 class="fw-extrabold text-dark mb-1" style="font-size: 1.8rem;">Welcome, @nurseName</h2>
+            <p class="text-muted mb-0 fs-8">Real-time supervision of inpatient vital signs, clinical charts, and ward telemetry.</p>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+            <a asp-controller="Nursing" asp-action="RecordVitals" class="btn btn-success rounded-pill px-4 py-2.5 fw-bold fs-8 shadow-sm" style="background: var(--brand-green); border: none;">
+                <i class="fa-solid fa-stethoscope me-1"></i> Record New Vitals
+            </a>
+            <a asp-controller="Nursing" asp-action="IPDCareChart" class="btn btn-outline-success rounded-pill px-4 py-2.5 fw-bold fs-8 shadow-sm bg-white border-2">
+                <i class="fa-solid fa-bed-pulse me-1"></i> IPD Care Chart
+            </a>
+        </div>
+    </div>
+
+    <!-- 2. KPI Summary Telemetry Cards -->
+    <div class="row g-4 mb-4" data-aos="fade-up" data-aos-duration="800">
+        <div class="col-sm-6 col-xl-4">
+            <div class="kpi-card d-flex align-items-center gap-3">
+                <div class="bg-success bg-opacity-10 text-success rounded-3 d-flex align-items-center justify-content-center border border-success border-opacity-25" style="width: 52px; height: 52px; font-size: 1.3rem;">
+                    <i class="fa-solid fa-heart-pulse"></i>
+                </div>
+                <div>
+                    <span class="text-muted fs-9 text-uppercase fw-bold d-block">Total Vitals Logged</span>
+                    <h3 class="fw-extrabold text-dark mb-0">@(ViewBag.TotalVitalsRecorded ?? 0)</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-4">
+            <div class="kpi-card d-flex align-items-center gap-3" style="border-left-color: #00838F;">
+                <div class="bg-info bg-opacity-10 text-info rounded-3 d-flex align-items-center justify-content-center border border-info border-opacity-25" style="width: 52px; height: 52px; font-size: 1.3rem;">
+                    <i class="fa-solid fa-bed"></i>
+                </div>
+                <div>
+                    <span class="text-muted fs-9 text-uppercase fw-bold d-block">Active Occupied Wards</span>
+                    <h3 class="fw-extrabold text-dark mb-0">@(ViewBag.ActiveWardsCount ?? 0)</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-4">
+            <div class="kpi-card d-flex align-items-center gap-3" style="border-left-color: #E65100;">
+                <div class="bg-warning bg-opacity-10 text-warning rounded-3 d-flex align-items-center justify-content-center border border-warning border-opacity-25" style="width: 52px; height: 52px; font-size: 1.3rem;">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <div>
+                    <span class="text-muted fs-9 text-uppercase fw-bold d-block">Clinical Alerts</span>
+                    <h3 class="fw-extrabold text-dark mb-0">
+                        @(Model != null ? Model.Count(v => v.Temperature > 100.4m || v.SpO2 < 95) : 0)
+                    </h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Quick Action Hub Shortcuts -->
+    <div class="row g-3 mb-4" data-aos="fade-up" data-aos-duration="850">
+        <div class="col-12 col-md-4">
+            <a asp-controller="Nursing" asp-action="RecordVitals" class="action-hub-btn">
+                <div class="action-icon p-2.5 rounded-circle bg-success bg-opacity-10 text-success">
+                    <i class="fa-solid fa-notes-medical fs-5"></i>
+                </div>
+                <div>
+                    <span class="d-block fs-8">Record Vitals</span>
+                    <small class="text-muted fw-normal fs-9">Input BP, Pulse, Temperature</small>
+                </div>
+            </a>
+        </div>
+        <div class="col-12 col-md-4">
+            <a asp-controller="Nursing" asp-action="IPDCareChart" class="action-hub-btn">
+                <div class="action-icon p-2.5 rounded-circle bg-info bg-opacity-10 text-info">
+                    <i class="fa-solid fa-clipboard-user fs-5"></i>
+                </div>
+                <div>
+                    <span class="d-block fs-8">IPD Care Chart</span>
+                    <small class="text-muted fw-normal fs-9">Supervise Admitted Beds</small>
+                </div>
+            </a>
+        </div>
+        <div class="col-12 col-md-4">
+            <a asp-controller="Admin" asp-action="BedManagement" class="action-hub-btn">
+                <div class="action-icon p-2.5 rounded-circle bg-primary bg-opacity-10 text-primary">
+                    <i class="fa-solid fa-hospital fs-5"></i>
+                </div>
+                <div>
+                    <span class="d-block fs-8">Bed Occupancy Matrix</span>
+                    <small class="text-muted fw-normal fs-9">View Ward Availability</small>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- 4. Patient Vitals Telemetry Table Card with Search Bar -->
+    <div class="nursing-table-card" data-aos="fade-up" data-aos-duration="900">
+        <div class="p-4 border-bottom bg-light d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <h5 class="fw-bold text-dark m-0 fs-8"><i class="fa-solid fa-file-waveform text-success me-2"></i> Patient Vitals & Telemetry Logs</h5>
+                <small class="text-muted">Live records synchronized from database clinical logs</small>
+            </div>
+
+            <!-- Live Search Bar -->
+            <div style="width: 300px;">
+                <div class="search-input-group">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="vitalsSearch" class="form-control" placeholder="Search patient name...">
+                </div>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle" id="vitalsTable">
+                <thead>
+                    <tr>
+                        <th>Patient Name</th>
+                        <th>Temperature</th>
+                        <th>Blood Pressure</th>
+                        <th>Heart Rate</th>
+                        <th>SpO2 (Oxygen)</th>
+                        <th>Recorded Timestamp</th>
+                        <th class="text-end">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            bool isCritical = (item.Temperature > 100.4m || item.SpO2 < 95);
+                            string badgeBg = isCritical ? "background: #FFEBEE; color: #C62828; border: 1px solid #FFCDD2;" : "background: #E8F5E9; color: #2E7D32; border: 1px solid #C8E6C9;";
+                            string statusText = isCritical ? "Critical Alert" : "Normal";
+                            string iconClass = isCritical ? "fa-triangle-exclamation" : "fa-circle-check";
+
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="bg-success bg-opacity-10 text-success rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 35px; height: 35px; font-size: 0.85rem;">
+                                            @(item.Patient?.FullName?.Substring(0, 1).ToUpper() ?? "P")
+                                        </div>
+                                        <div>
+                                            <strong class="text-dark d-block">@(item.Patient?.FullName ?? "Unknown Patient")</strong>
+                                            <small class="text-muted">#PAT-@item.PatientId</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="fw-semibold text-dark"><i class="fa-solid fa-temperature-half text-danger me-1"></i> @item.Temperature °F</span>
+                                </td>
+                                <td>
+                                    <span class="fw-semibold text-dark"><i class="fa-solid fa-heart-pulse text-success me-1"></i> @item.BloodPressure</span>
+                                </td>
+                                <td>
+                                    <span class="fw-semibold text-dark"><i class="fa-solid fa-wave-square text-primary me-1"></i> @item.HeartRate bpm</span>
+                                </td>
+                                <td>
+                                    <span class="fw-semibold text-dark"><i class="fa-solid fa-lungs text-info me-1"></i> @item.SpO2%</span>
+                                </td>
+                                <td>
+                                    <span class="text-muted fs-8">
+                                        <i class="fa-regular fa-clock me-1"></i> @item.RecordedAt.ToString("dd MMM yyyy, hh:mm tt")
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    <span class="badge px-3 py-1.5 rounded-pill fw-bold fs-9 shadow-sm" style="@badgeBg">
+                                        <i class="fa-solid @iconClass me-1"></i> @statusText
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center py-5">
+                                <div class="fs-1 text-muted mb-2"><i class="fa-solid fa-notes-medical text-success"></i></div>
+                                <h5 class="fw-bold text-dark">No Vitals Logged Yet</h5>
+                                <p class="text-muted fs-8 mb-0">No patient vital signs have been entered into the clinical database.</p>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- AOS Animation Library JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        AOS.init({ once: true, offset: 50 });
+
+        // Live Search Filter Script
+        const searchInput = document.getElementById('vitalsSearch');
+        if(searchInput) {
+            searchInput.addEventListener('keyup', function() {
+                let filter = searchInput.value.toLowerCase();
+                let rows = document.querySelectorAll('#vitalsTable tbody tr');
+
+                rows.forEach(row => {
+                    let text = row.textContent.toLowerCase();
+                    if(text.includes(filter)) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            });
+        }
+    });
+</script>

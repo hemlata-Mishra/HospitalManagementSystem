@@ -1,0 +1,195 @@
+﻿@model HospitalManagementSystem.Models.Medicine
+
+@{
+    ViewData["Title"] = "Advanced Pharmacy Stock Registry - LifeCare HMS";
+    Layout = "_Layout";
+}
+
+<!-- FontAwesome, Google Fonts, AOS & SweetAlert2 -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<style>
+    :root {
+        --brand-green: #2E7D32;
+        --brand-dark: #1B5E20;
+        --accent-mint: #E8F5E9;
+        --bg-canvas: #F8FAF9;
+        --card-bg: #FFFFFF;
+        --text-main: #1E293B;
+        --text-muted: #64748B;
+        --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+        --radius-lg: 20px;
+    }
+
+    body {
+        background-color: var(--bg-canvas) !important;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        color: var(--text-main);
+    }
+
+    /* Clean Minimal Header with Typewriter Look */
+    .pos-clean-header {
+        background: #FFFFFF;
+        border-radius: var(--radius-lg);
+        padding: 25px 30px;
+        box-shadow: var(--card-shadow);
+        border: 1px solid #E2E8F0;
+        margin-bottom: 25px;
+    }
+
+    /* Advanced Interactive Card with Hover & Shadow Effects */
+    .card-custom {
+        background: var(--card-bg);
+        border-radius: var(--radius-lg);
+        border: 1px solid #E2E8F0;
+        box-shadow: var(--card-shadow);
+        padding: 35px;
+        margin-bottom: 25px;
+        transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+
+        .card-custom:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 40px rgba(46, 125, 50, 0.1);
+            border-color: #81C784;
+        }
+
+    /* Modern Floating/Styled Inputs with Focus Glow */
+    .form-control, .form-select {
+        background-color: #F8FAF9 !important;
+        border: 1px solid #CBD5E1 !important;
+        padding: 12px 18px;
+        font-size: 0.85rem;
+        transition: all 0.25s ease-in-out;
+    }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--brand-green) !important;
+            box-shadow: 0 0 0 4px rgba(46, 125, 50, 0.12) !important;
+            background-color: #FFFFFF !important;
+        }
+
+    .info-badge {
+        background: var(--accent-mint);
+        color: var(--brand-green);
+        border: 1px solid #C8E6C9;
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        display: inline-block;
+    }
+</style>
+
+<div class="container py-4" style="max-width: 850px;">
+
+    <!-- Header Section with Typewriter Effect -->
+    <div class="pos-clean-header d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3" data-aos="fade-down" data-aos-duration="700">
+        <div>
+            <div class="mb-2 info-badge">
+                <i class="fa-solid fa-capsules me-1"></i> Pharmacy Inventory Gateway
+            </div>
+            <h2 class="fw-extrabold text-dark mb-1" style="font-size: 1.8rem;">
+                Register New <span id="typedTitle" class="text-success"></span>
+            </h2>
+            <p class="text-muted mb-0 fs-8">Securely add pharmaceutical products, batch quantities, and pricing to live database.</p>
+        </div>
+
+        <a asp-controller="Pharmacy" asp-action="Inventory" class="btn btn-outline-success rounded-pill px-4 py-2.5 fw-bold fs-8 shadow-sm bg-white border-2">
+            <i class="fa-solid fa-arrow-left me-1"></i> Back to Inventory
+        </a>
+    </div>
+
+    <!-- Main Form Card with Hover & Border Glow Effects -->
+    <div class="card-custom" data-aos="fade-up" data-aos-duration="850">
+        <form asp-action="AddMedicine" method="post" id="addMedicineForm">
+            @Html.AntiForgeryToken()
+
+            <div class="row g-4">
+                <div class="col-md-12">
+                    <label asp-for="Name" class="form-label fw-bold fs-8 text-muted">Medicine Name <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0 rounded-start-pill ps-3 text-success"><i class="fa-solid fa-pills"></i></span>
+                        <input asp-for="Name" class="form-control border-start-0 rounded-end-pill" placeholder="e.g. Augmentin 625 Duo / Paracetamol" required />
+                    </div>
+                    <span asp-validation-for="Name" class="text-danger fs-9"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="Category" class="form-label fw-bold fs-8 text-muted">Medicine Category</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0 rounded-start-pill ps-3 text-success"><i class="fa-solid fa-layer-group"></i></span>
+                        <select asp-for="Category" class="form-select border-start-0 rounded-end-pill">
+                            <option value="Tablet">Tablet</option>
+                            <option value="Capsule">Capsule</option>
+                            <option value="Syrup">Syrup</option>
+                            <option value="Injection">Injection</option>
+                            <option value="Ointment">Ointment</option>
+                            <option value="Drops">Drops</option>
+                            <option value="Inhaler">Inhaler</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="StockQuantity" class="form-label fw-bold fs-8 text-muted">Initial Stock Quantity <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0 rounded-start-pill ps-3 text-success"><i class="fa-solid fa-boxes-stacked"></i></span>
+                        <input asp-for="StockQuantity" type="number" min="0" class="form-control border-start-0 rounded-end-pill" placeholder="e.g. 150" required />
+                    </div>
+                    <span asp-validation-for="StockQuantity" class="text-danger fs-9"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="UnitPrice" class="form-label fw-bold fs-8 text-muted">Unit Price (₹) <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0 rounded-start-pill ps-3 text-success"><i class="fa-solid fa-indian-rupee-sign"></i></span>
+                        <input asp-for="UnitPrice" type="number" step="0.01" min="0" class="form-control border-start-0 rounded-end-pill" placeholder="e.g. 45.00" required />
+                    </div>
+                    <span asp-validation-for="UnitPrice" class="text-danger fs-9"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="Manufacturer" class="form-label fw-bold fs-8 text-muted">Manufacturer Company</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0 rounded-start-pill ps-3 text-success"><i class="fa-solid fa-industry"></i></span>
+                        <input asp-for="Manufacturer" class="form-control border-start-0 rounded-end-pill" placeholder="e.g. Cipla / Sun Pharma / Mankind" />
+                    </div>
+                </div>
+
+                <div class="col-12 mt-4 pt-2">
+                    <button type="submit" class="btn btn-success w-100 rounded-pill py-3 fw-bold fs-8 shadow-sm text-white transition-all" style="background: var(--brand-green); border: none; letter-spacing: 0.5px;">
+                        <i class="fa-solid fa-cloud-arrow-up me-2"></i> Save & Sync Medicine to Database
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+</div>
+
+<!-- AOS, Typed.js & SweetAlert Interactive Integration Scripts -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/typed.js@2.0.12"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Initialize AOS Scroll Animations
+        AOS.init({ once: true, offset: 50 });
+
+        // Initialize Header Typewriter Effect
+        new Typed('#typedTitle', {
+            strings: ['Medicine Stock', 'Pharmaceutical Drug', 'Inventory Item'],
+            typeSpeed: 60,
+            backSpeed: 40,
+            loop: true
+        });
+    });
+
+    // Optional SweetAlert confirmation on form submission
+    document.getElementById('addMedicineForm').addEventListener('submit', function (e) {
+        // Form submits normally to controller action, database connection handles backend persistence.
+    });
+</script>

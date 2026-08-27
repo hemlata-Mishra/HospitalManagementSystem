@@ -1,0 +1,487 @@
+﻿@model HospitalManagementSystem.Models.ViewModels.AppointmentBookingViewModel
+@using Microsoft.AspNetCore.Http
+
+@{
+    ViewData["Title"] = "Book OPD Consultation - LifeCare HMS";
+    Layout = "_Layout";
+
+    var patientName = Context.Session.GetString("FullName") ?? "Valued Patient";
+    var username = Context.Session.GetString("Username") ?? "Patient";
+    var userId = Context.Session.GetInt32("UserId") ?? 0; // Direct synchronized PatientId from Session
+}
+
+<!-- AOS Animations, FontAwesome, Google Fonts, Typed.js & SweetAlert2 -->
+<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdn.jsdelivr.net/npm/typed.js@2.0.12"></script>
+
+<style>
+    :root {
+        --deep-forest-night: #051610;
+        --forest-dark: #0A2417;
+        --emerald-glow: #1B5E20;
+        --brand-green: #2E7D32;
+        --accent-mint: #81C784;
+        --mint-light: #C8E6C9;
+        --bg-canvas: #F4FBF4;
+        --card-bg: #FFFFFF;
+        --text-main: #1E293B;
+        --text-muted: #64748B;
+        --card-shadow: 0 20px 40px rgba(5, 22, 16, 0.08);
+        --radius-lg: 28px;
+        --radius-md: 14px;
+    }
+
+    body {
+        background-color: var(--bg-canvas) !important;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        color: var(--text-main);
+    }
+
+    .booking-wrapper {
+        min-height: 85vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 15px;
+    }
+
+    .booking-container-card {
+        background: var(--card-bg);
+        border-radius: var(--radius-lg);
+        box-shadow: 0 25px 50px rgba(46, 125, 50, 0.12);
+        border: 1px solid rgba(200, 230, 201, 0.8);
+        overflow: hidden;
+        width: 100%;
+        max-width: 1150px;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+        .booking-container-card:hover {
+            box-shadow: 0 30px 60px rgba(46, 125, 50, 0.18);
+        }
+
+    /* Left Branding Sidebar */
+    .booking-left-banner {
+        background: linear-gradient(145deg, var(--deep-forest-night), var(--forest-dark));
+        color: #FFFFFF;
+        padding: 50px 40px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .booking-left-banner::before {
+            content: '';
+            position: absolute;
+            width: 350px;
+            height: 350px;
+            background: radial-gradient(circle, rgba(46, 125, 50, 0.3) 0%, transparent 70%);
+            top: -100px;
+            left: -100px;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+    .banner-title {
+        font-size: 2rem;
+        font-weight: 800;
+        line-height: 1.25;
+        color: #FFFFFF;
+        letter-spacing: -0.5px;
+    }
+
+        .banner-title span {
+            color: var(--accent-mint);
+        }
+
+    .info-pill-badge {
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(129, 199, 132, 0.3);
+        color: var(--accent-mint);
+        padding: 6px 16px;
+        border-radius: 30px;
+        font-size: 0.78rem;
+        display: inline-block;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+    }
+
+    .step-card-box {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(129, 199, 132, 0.2);
+        border-radius: 16px;
+        padding: 16px;
+        margin-top: 15px;
+        backdrop-filter: blur(10px);
+        transition: transform 0.2s ease;
+    }
+
+        .step-card-box:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+    /* Right Form Side */
+    .booking-right-form {
+        padding: 50px;
+        background: #FFFFFF;
+    }
+
+    .form-heading h3 {
+        font-weight: 800;
+        color: var(--deep-forest-night);
+        font-size: 1.75rem;
+        letter-spacing: -0.5px;
+    }
+
+    .form-heading p {
+        color: var(--text-muted);
+        font-size: 0.92rem;
+        margin-top: 4px;
+    }
+
+    .input-group-custom {
+        position: relative;
+        margin-bottom: 20px;
+    }
+
+        .input-group-custom .input-icon {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--brand-green);
+            font-size: 1.05rem;
+            z-index: 10;
+        }
+
+        .input-group-custom .form-control,
+        .input-group-custom .form-select,
+        .input-group-custom textarea {
+            width: 100%;
+            padding: 14px 16px 14px 50px;
+            background: #F9FBF9;
+            border: 1.5px solid #D8EAD8;
+            border-radius: var(--radius-md);
+            font-size: 0.95rem;
+            color: var(--text-main);
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+            .input-group-custom .form-control:focus,
+            .input-group-custom .form-select:focus,
+            .input-group-custom textarea:focus {
+                background: #FFFFFF;
+                border-color: var(--brand-green);
+                box-shadow: 0 0 0 4px rgba(46, 125, 50, 0.12);
+                outline: none;
+            }
+
+    .form-label-custom {
+        font-weight: 700;
+        font-size: 0.82rem;
+        color: var(--forest-dark);
+        margin-bottom: 6px;
+        display: block;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .btn-booking-action {
+        background: linear-gradient(135deg, var(--brand-green), var(--deep-forest-night));
+        color: #FFFFFF;
+        border: none;
+        width: 100%;
+        padding: 15px;
+        border-radius: var(--radius-md);
+        font-weight: 700;
+        font-size: 1.05rem;
+        box-shadow: 0 10px 20px rgba(46, 125, 50, 0.25);
+        transition: all 0.3s ease;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 10px;
+    }
+
+        .btn-booking-action:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(46, 125, 50, 0.35);
+            color: #FFFFFF;
+        }
+</style>
+
+<div class="booking-wrapper container">
+    <div class="booking-container-card row g-0" data-aos="zoom-in" data-aos-duration="800">
+
+        <!-- Left Side: Dark Green Branding Banner with Typewriter -->
+        <div class="col-lg-5 booking-left-banner">
+            <div>
+                <div class="info-pill-badge mb-4">
+                    <i class="fa-solid fa-hospital-user me-1"></i> OPD Express Registration
+                </div>
+                <h2 class="banner-title">Book Direct <span>OPD Consultation</span> Token.</h2>
+                <p class="text-white-50 fs-9 mt-2 mb-3">
+                    <span id="typedBannerText"></span>
+                </p>
+
+                <!-- Patient EMR Card Quick Details -->
+                <div class="step-card-box">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="p-2 rounded-circle bg-success bg-opacity-25 text-mint">
+                            <i class="fa-solid fa-id-card fs-4"></i>
+                        </div>
+                        <div>
+                            <span class="d-block text-white-50 fs-9">LOGGED-IN PATIENT</span>
+                            <strong class="text-white fs-6">@patientName</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="step-card-box">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="p-2 rounded-circle bg-success bg-opacity-25 text-mint">
+                            <i class="fa-solid fa-clock-rotate-left fs-4"></i>
+                        </div>
+                        <div>
+                            <span class="d-block text-white-50 fs-9">ESTIMATED OPD WAIT</span>
+                            <strong class="text-mint fs-6">Within ~15 Minutes</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4 text-center" style="font-size: 0.82rem; color: var(--mint-light); opacity: 0.85;">
+                <i class="fa-solid fa-shield-halved text-success me-1"></i> Verified Hospital Management EMR Pipeline
+            </div>
+        </div>
+
+        <!-- Right Side: Database Connected Booking Form -->
+        <div class="col-lg-7 booking-right-form">
+            <div class="form-heading mb-4">
+                <h3>OPD Token Pass Generator</h3>
+                <p>Fill in appointment parameters to register token in Central Queue System.</p>
+            </div>
+
+            <form id="opdBookingForm" autocomplete="off">
+                @Html.AntiForgeryToken()
+
+                <!-- Hidden Identifiers for ViewModel Binding with Synced Patient ID -->
+                <input type="hidden" name="PatientId" value="@userId" />
+                <input type="hidden" name="PatientName" value="@patientName" />
+                <input type="hidden" name="Username" value="@username" />
+                <input type="hidden" name="Mobile" value="@username" />
+                <input type="hidden" name="Age" value="30" />
+                <input type="hidden" name="Gender" value="Other" />
+
+                <div class="row g-3">
+
+                    <!-- Department Dropdown -->
+                    <div class="col-md-6 mb-2">
+                        <label class="form-label-custom">Select Department</label>
+                        <div class="input-group-custom">
+                            <i class="fa-solid fa-building-user input-icon"></i>
+                            <select id="departmentSelect" name="Department" class="form-select" required>
+                                <option value="">-- Choose Speciality --</option>
+                                <option value="Cardiology">Cardiology (Heart Care)</option>
+                                <option value="Orthopedics">Orthopedics (Bone & Joint)</option>
+                                <option value="Neurology">Neurology (Brain & Spine)</option>
+                                <option value="General Medicine">General Medicine</option>
+                                <option value="Pediatrics">Pediatrics (Child Care)</option>
+                                <option value="Dermatology">Dermatology (Skin Care)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Doctor Selection bound to DoctorId (int) -->
+                    <div class="col-md-6 mb-2">
+                        <label class="form-label-custom">Select Consultant Doctor</label>
+                        <div class="input-group-custom">
+                            <i class="fa-solid fa-user-doctor input-icon"></i>
+                            <select id="doctorSelect" name="DoctorId" class="form-select" required>
+                                <option value="">-- Choose Doctor --</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Appointment Date -->
+                    <div class="col-md-6 mb-2">
+                        <label class="form-label-custom">Appointment Date</label>
+                        <div class="input-group-custom">
+                            <i class="fa-solid fa-calendar-day input-icon"></i>
+                            <input type="date" name="AppointmentDate" id="appointmentDate" class="form-control" required />
+                        </div>
+                    </div>
+
+                    <!-- Preferred Time Slot -->
+                    <div class="col-md-6 mb-2">
+                        <label class="form-label-custom">Time Shift Slot</label>
+                        <div class="input-group-custom">
+                            <i class="fa-solid fa-business-time input-icon"></i>
+                            <select name="TimeSlot" class="form-select" required>
+                                <option value="Morning (10:00 AM - 01:00 PM)">Morning (10:00 AM - 01:00 PM)</option>
+                                <option value="Afternoon (02:00 PM - 05:00 PM)">Afternoon (02:00 PM - 05:00 PM)</option>
+                                <option value="Evening (06:00 PM - 08:00 PM)">Evening (06:00 PM - 08:00 PM)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Chief Complaints / Symptoms -->
+                    <div class="col-12 mb-2">
+                        <label class="form-label-custom">Symptoms / Health Reason</label>
+                        <div class="input-group-custom">
+                            <i class="fa-solid fa-notes-medical input-icon" style="top:25px;"></i>
+                            <textarea name="Symptoms" class="form-control" rows="2" placeholder="Describe symptoms e.g., Chest tightness, Fever..." required></textarea>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Consultation Fee Notice -->
+                <div class="p-3 mb-3 rounded-3 bg-success bg-opacity-10 border border-success border-opacity-25 d-flex align-items-center justify-content-between">
+                    <div>
+                        <small class="d-block text-muted fw-bold">OPD CONSULTATION FEE</small>
+                        <span class="fw-extrabold text-success fs-5">₹500.00</span>
+                    </div>
+                    <span class="badge bg-success text-white px-3 py-2 rounded-pill fs-9">Pay at Hospital Counter / UPI Pass</span>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="button" id="submitBookingBtn" class="btn-booking-action">
+                    <i class="fa-solid fa-ticket"></i> Generate Digital OPD Token
+                </button>
+            </form>
+        </div>
+
+    </div>
+</div>
+
+<!-- AOS, Typed.js & AJAX Script -->
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        if (typeof AOS !== 'undefined') {
+            AOS.init({ once: true, offset: 50 });
+        }
+
+        if (document.getElementById("typedBannerText")) {
+            new Typed('#typedBannerText', {
+                strings: [
+                    'Skip physical registration counter queues seamlessly.',
+                    'Select clinical department & consultant doctor instantly.',
+                    'Receive verified digital OPD tokens right into your EMR profile.'
+                ],
+                typeSpeed: 50,
+                backSpeed: 30,
+                backDelay: 2000,
+                loop: true
+            });
+        }
+
+        const dateInput = document.getElementById("appointmentDate");
+        if (dateInput) {
+            const today = new Date().toISOString().split('T')[0];
+            dateInput.value = today;
+            dateInput.setAttribute("min", today);
+        }
+
+        // Dynamic Department Change Event via AJAX
+        const deptSelect = document.getElementById("departmentSelect");
+        const docSelect = document.getElementById("doctorSelect");
+
+        if (deptSelect && docSelect) {
+            deptSelect.addEventListener("change", function () {
+                const selectedDept = this.value;
+
+                // Clear existing doctor options
+                docSelect.innerHTML = '<option value="">-- Choose Doctor --</option>';
+
+                if (!selectedDept) return;
+
+                // Fetch doctors dynamically from Controller based on selected department
+                $.ajax({
+                    url: '/Appointments/GetDoctorsByDepartment',
+                    type: 'GET',
+                    data: { department: selectedDept },
+                    success: function (doctors) {
+                        if (doctors && doctors.length > 0) {
+                            doctors.forEach(doc => {
+                                const option = document.createElement("option");
+                                option.value = doc.id;
+                                option.textContent = `${doc.name} (${doc.specialization} - ₹${doc.fee})`;
+                                docSelect.appendChild(option);
+                            });
+                        } else {
+                            const option = document.createElement("option");
+                            option.value = "";
+                            option.textContent = "-- No Doctors Available in this Department --";
+                            docSelect.appendChild(option);
+                        }
+                    },
+                    error: function () {
+                        console.error("Failed to fetch doctors for department.");
+                    }
+                });
+            });
+        }
+    });
+
+    // AJAX Form Submission Handler
+    $(document).ready(function () {
+        $('#submitBookingBtn').click(function (e) {
+            e.preventDefault();
+
+            var formData = $('#opdBookingForm').serialize();
+
+            $.ajax({
+                url: '/Appointments/Book',
+                type: 'POST',
+                data: formData,
+                success: function (response) {
+                    if (response.success) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: '🎟️ OPD Token Generated!',
+                            html: `
+                                <div class="text-start p-3 bg-light rounded border">
+                                    <p class="mb-1"><strong>Token Ref:</strong> <span class="text-success fw-bold">${response.token}</span></p>
+                                    <p class="mb-1"><strong>UHID Code:</strong> ${response.uhid}</p>
+                                    <p class="mb-1"><strong>Patient Name:</strong> ${response.patientName}</p>
+                                    <p class="mb-0"><strong>Doctor:</strong> ${response.doctorName}</p>
+                                </div>
+                            `,
+                            confirmButtonColor: '#2E7D32',
+                            confirmButtonText: 'View Schedule Vault'
+                        }).then(() => {
+                            window.location.href = '/Appointments/Index';
+                        });
+                    } else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Validation Error',
+                            text: response.message,
+                            confirmButtonColor: '#2E7D32'
+                        });
+                    }
+                },
+                error: function () {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Server Error',
+                        text: 'Failed to connect to database pipeline.',
+                        confirmButtonColor: '#2E7D32'
+                    });
+                }
+            });
+        });
+    });
+</script>

@@ -1,0 +1,193 @@
+﻿@model IEnumerable<HospitalManagementSystem.Models.Medicine>
+
+@{
+    ViewData["Title"] = "Pharmacist Dashboard - LifeCare HMS";
+    Layout = "_Layout";
+}
+
+<!-- FontAwesome, Google Fonts, AOS & SweetAlert2 -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<style>
+    :root {
+        --brand-green: #2E7D32;
+        --brand-dark: #1B5E20;
+        --accent-mint: #E8F5E9;
+        --bg-canvas: #F8FAF9;
+        --card-bg: #FFFFFF;
+        --text-main: #1E293B;
+        --text-muted: #64748B;
+        --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+        --radius-lg: 20px;
+        --radius-md: 16px;
+    }
+
+    body {
+        background-color: var(--bg-canvas) !important;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        color: var(--text-main);
+    }
+
+    /* Clean Minimal Header without Green Gradient Box */
+    .pharmacy-clean-header {
+        background: #FFFFFF;
+        border-radius: var(--radius-lg);
+        padding: 25px 30px;
+        box-shadow: var(--card-shadow);
+        border: 1px solid #E2E8F0;
+        border-left: 6px solid var(--brand-green);
+        margin-bottom: 25px;
+    }
+
+    .stat-card {
+        background: var(--card-bg);
+        border-radius: var(--radius-lg);
+        border: 1px solid #E2E8F0;
+        box-shadow: var(--card-shadow);
+        padding: 24px;
+        transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(46, 125, 50, 0.1);
+            border-color: #81C784;
+        }
+
+    .card-custom {
+        background: var(--card-bg);
+        border-radius: var(--radius-lg);
+        border: 1px solid #E2E8F0;
+        box-shadow: var(--card-shadow);
+        padding: 25px;
+        margin-bottom: 25px;
+    }
+</style>
+
+<div class="container-fluid px-4 py-4">
+
+    <!-- Clean Header (Green Box Removed) -->
+    <div class="pharmacy-clean-header d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3" data-aos="fade-down" data-aos-duration="700">
+        <div>
+            <div class="mb-2" style="background: var(--accent-mint); color: var(--brand-green); padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; display:inline-block; font-weight: 700; border: 1px solid #C8E6C9;">
+                <i class="fa-solid fa-shield-heart me-1"></i> Pharmacist Command Hub
+            </div>
+            <h2 class="fw-extrabold text-dark mb-1" style="font-size: 1.8rem;">
+                Welcome, <span id="typedTitle" class="text-success"></span>
+            </h2>
+            <p class="text-muted mb-0 fs-8">Manage clinical prescription dispensing, real-time stock levels, and POS billing seamlessly.</p>
+        </div>
+
+        <div class="d-flex gap-2">
+            <a asp-controller="Pharmacy" asp-action="POSBilling" class="btn btn-success rounded-pill px-4 py-2.5 fw-bold fs-8 shadow-sm text-white" style="background: var(--brand-green); border: none;">
+                <i class="fa-solid fa-cash-register me-1"></i> Open POS Billing
+            </a>
+            <a asp-controller="Pharmacy" asp-action="Inventory" class="btn btn-outline-success rounded-pill px-4 py-2.5 fw-bold fs-8 shadow-sm bg-white border-2">
+                <i class="fa-solid fa-boxes-stacked me-1"></i> View Inventory
+            </a>
+        </div>
+    </div>
+
+    <!-- Quick Stats Row -->
+    <div class="row g-4 mb-4" data-aos="fade-up" data-aos-duration="800">
+        <div class="col-md-4">
+            <div class="stat-card d-flex align-items-center justify-content-between">
+                <div>
+                    <p class="text-muted text-uppercase fw-bold fs-9 mb-1">Total Catalog Items</p>
+                    <h3 class="fw-extrabold text-dark mb-0">@(ViewBag.TotalMedicines ?? 0)</h3>
+                </div>
+                <div class="rounded-circle bg-success bg-opacity-10 p-3 text-success fs-4">
+                    <i class="fa-solid fa-pills"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card d-flex align-items-center justify-content-between">
+                <div>
+                    <p class="text-muted text-uppercase fw-bold fs-9 mb-1">Low Stock Alerts</p>
+                    <h3 class="fw-extrabold text-warning mb-0">@(ViewBag.LowStockCount ?? 0)</h3>
+                </div>
+                <div class="rounded-circle bg-warning bg-opacity-10 p-3 text-warning fs-4">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card d-flex align-items-center justify-content-between">
+                <div>
+                    <p class="text-muted text-uppercase fw-bold fs-9 mb-1">Out of Stock Items</p>
+                    <h3 class="fw-extrabold text-danger mb-0">@(ViewBag.OutOfStockCount ?? 0)</h3>
+                </div>
+                <div class="rounded-circle bg-danger bg-opacity-10 p-3 text-danger fs-4">
+                    <i class="fa-solid fa-ban"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Medicines Added Section -->
+    <div class="card-custom" data-aos="fade-up" data-aos-duration="900">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h5 class="fw-bold text-dark mb-0 fs-8"><i class="fa-solid fa-clock-rotate-left text-success me-2"></i> Recently Registered Medicines</h5>
+            <a asp-controller="Pharmacy" asp-action="Inventory" class="text-success text-decoration-none fw-bold fs-8">View Full Inventory <i class="fa-solid fa-arrow-right ms-1"></i></a>
+        </div>
+
+        @if (Model != null && Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle fs-8">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Medicine Name</th>
+                            <th>Category</th>
+                            <th>Unit Price</th>
+                            <th>Stock Available</th>
+                            <th class="text-center">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var med in Model)
+                        {
+                            <tr>
+                                <td class="fw-bold text-dark"><i class="fa-solid fa-capsules text-success me-1"></i> @med.Name</td>
+                                <td><span class="text-muted">@med.Category</span></td>
+                                <td class="fw-bold">₹@med.UnitPrice</td>
+                                <td><span class="fw-bold @(med.StockQuantity < 10 ? "text-danger" : "text-success")">@med.StockQuantity Units</span></td>
+                                <td class="text-center">
+                                    <a asp-controller="Pharmacy" asp-action="POSBilling" class="btn btn-sm btn-success rounded-pill px-3 py-1 fw-bold" style="font-size: 0.75rem;">Dispense</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-4 text-muted">
+                <i class="fa-solid fa-box-open fs-2 text-success opacity-50 mb-2"></i>
+                <p class="fs-8 mb-0">No recent medicines found. Start by adding new stock.</p>
+            </div>
+        }
+    </div>
+
+</div>
+
+<!-- AOS & Typed.js Scripts -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/typed.js@2.0.12"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        AOS.init({ once: true, offset: 50 });
+
+        new Typed('#typedTitle', {
+            strings: ['Pharmacist Portal', 'Prescription Hub', 'Dispensing Unit'],
+            typeSpeed: 60,
+            backSpeed: 40,
+            loop: true
+        });
+    });
+</script>

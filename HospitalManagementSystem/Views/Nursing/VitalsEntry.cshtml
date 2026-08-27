@@ -1,0 +1,298 @@
+﻿@model HospitalManagementSystem.Models.PatientVitals
+
+@{
+    ViewData["Title"] = "Clinical Vitals Workstation - LifeCare HMS";
+    Layout = "_Layout";
+}
+
+<!-- FontAwesome, Google Fonts & Animate.css -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+
+<style>
+    :root {
+        --brand-green: #2E7D32;
+        --brand-dark: #1B5E20;
+        --accent-mint: #E8F5E9;
+        --bg-canvas: #F8FAF9;
+        --card-bg: #FFFFFF;
+        --text-main: #1E293B;
+        --text-muted: #64748B;
+        --card-shadow: 0 15px 35px rgba(0, 0, 0, 0.05);
+        --radius-lg: 20px;
+        --radius-md: 14px;
+    }
+
+    body {
+        background-color: var(--bg-canvas) !important;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        color: var(--text-main);
+    }
+
+    .workstation-wrapper {
+        max-width: 1050px;
+        margin: 35px auto;
+    }
+
+    /* Clean White Card with Rich Shadow as requested */
+    .workstation-card {
+        background: var(--card-bg);
+        border-radius: var(--radius-lg);
+        border: 1px solid #E2E8F0;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.06);
+        overflow: hidden;
+    }
+
+    /* Clean White Header matching IPD Care Chart style */
+    .workstation-header {
+        background: #FFFFFF;
+        color: var(--text-main);
+        padding: 35px;
+        border-bottom: 1px solid #E2E8F0;
+        position: relative;
+    }
+
+    .form-control, .form-select {
+        border-radius: 12px;
+        padding: 13px 18px;
+        font-size: 0.92rem;
+        border: 1.5px solid #CBD5E1;
+        background-color: #FAFAFA;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--brand-green);
+            background-color: #FFFFFF;
+            box-shadow: 0 0 0 4px rgba(46, 125, 50, 0.15);
+        }
+
+    .input-group-text {
+        background-color: var(--accent-mint);
+        border-color: #CBD5E1;
+        color: var(--brand-green);
+        font-weight: 700;
+        border-radius: 12px 0 0 12px;
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .vital-label {
+        font-weight: 700;
+        font-size: 0.85rem;
+        color: var(--text-main);
+        margin-bottom: 8px;
+        display: block;
+    }
+
+    .patient-telemetry-box {
+        background: linear-gradient(135deg, #F0FDF4, #DCFCE7);
+        border: 1px solid #BBF7D0;
+        border-radius: var(--radius-md);
+        padding: 20px;
+        display: none;
+        animation: fadeIn 0.4s ease;
+    }
+
+    .btn-submit-workstation {
+        background: linear-gradient(135deg, #2E7D32, #1B5E20);
+        border: none;
+        color: white;
+        padding: 14px 35px;
+        font-weight: 700;
+        border-radius: 50rem;
+        transition: all 0.3s ease;
+        box-shadow: 0 6px 20px rgba(46, 125, 50, 0.3);
+    }
+
+        .btn-submit-workstation:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(46, 125, 50, 0.45);
+            background: linear-gradient(135deg, #1B5E20, #051610);
+        }
+
+    .warning-glow {
+        border-color: #EF4444 !important;
+        box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.15) !important;
+    }
+</style>
+
+<div class="container workstation-wrapper">
+    <div class="workstation-card" data-aos="fade-up" data-aos-duration="700">
+
+        <!-- Clean White Header Banner with Shadow & Border -->
+        <div class="workstation-header">
+            <div class="d-inline-flex align-items-center gap-2 mb-2 px-3 py-1 rounded-pill bg-success bg-opacity-10 text-success fw-bold fs-9 border border-success border-opacity-25">
+                <i class="fa-solid fa-stethoscope"></i> Enterprise Nursing Triage & EMR Workstation
+            </div>
+            <h2 class="fw-extrabold text-dark mb-1">Record Patient Vital Signs</h2>
+            <p class="text-muted mb-0 fs-8">Real-time physiological telemetry capturing system synced instantly with Doctor and Patient portals.</p>
+        </div>
+
+        <!-- Form Body -->
+        <div class="p-4 p-md-5">
+            <form asp-action="RecordVitals" method="post" id="vitalsWorkstationForm">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger fs-8 mb-4"></div>
+
+                <div class="row g-4">
+                    <!-- Patient Selection Dropdown -->
+                    <div class="col-12">
+                        <label asp-for="PatientId" class="vital-label"><i class="fa-solid fa-user-injured text-success me-1"></i> Select Patient <span class="text-danger">*</span></label>
+                        <select asp-for="PatientId" id="patientDropdown" class="form-select" asp-items="@(new SelectList(ViewBag.Patients, "PatientId", "FullName"))" required onchange="fetchPatientDetails(this.value)">
+                            <option value="">-- Search or Choose Admitted / Registered Patient --</option>
+                        </select>
+                        <span asp-validation-for="PatientId" class="text-danger fs-9"></span>
+                    </div>
+
+                    <!-- Dynamic Patient Telemetry Info Card -->
+                    <div class="col-12" id="patientInfoContainer">
+                        <div class="patient-telemetry-box" id="telemetryBox">
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                                <div>
+                                    <span class="text-success fw-bold fs-9 text-uppercase tracking-wider">Active Patient Profile</span>
+                                    <h5 class="fw-bold text-dark mb-0" id="infoPatientName">--</h5>
+                                </div>
+                                <div class="d-flex gap-4 fs-8">
+                                    <div>UHID: <strong class="text-dark" id="infoUhid">--</strong></div>
+                                    <div>Mobile: <strong class="text-dark" id="infoMobile">--</strong></div>
+                                    <div>Gender / Age: <strong class="text-dark" id="infoDemographics">--</strong></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Blood Pressure -->
+                    <div class="col-md-6">
+                        <label asp-for="BloodPressure" class="vital-label"><i class="fa-solid fa-gauge-high text-success me-1"></i> Blood Pressure (mmHg)</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fa-solid fa-heart-pulse"></i></span>
+                            <input asp-for="BloodPressure" class="form-control" placeholder="e.g. 120/80" required />
+                        </div>
+                        <span asp-validation-for="BloodPressure" class="text-danger fs-9"></span>
+                    </div>
+
+                    <!-- Temperature -->
+                    <div class="col-md-6">
+                        <label asp-for="Temperature" class="vital-label"><i class="fa-solid fa-temperature-high text-success me-1"></i> Body Temperature (°F)</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fa-solid fa-thermometer"></i></span>
+                            <input asp-for="Temperature" type="number" step="0.1" id="inputTemp" class="form-control" placeholder="e.g. 98.6" oninput="checkTemperature(this.value)" required />
+                        </div>
+                        <small id="tempWarning" class="text-danger fw-bold fs-9 mt-1 d-none"><i class="fa-solid fa-triangle-exclamation me-1"></i> High Fever Alert (> 100.4°F)</small>
+                        <span asp-validation-for="Temperature" class="text-danger fs-9"></span>
+                    </div>
+
+                    <!-- Heart Rate / Pulse -->
+                    <div class="col-md-6">
+                        <label asp-for="HeartRate" class="vital-label"><i class="fa-solid fa-wave-square text-success me-1"></i> Heart Rate (BPM)</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fa-solid fa-heart"></i></span>
+                            <input asp-for="HeartRate" type="number" class="form-control" placeholder="e.g. 72" required />
+                        </div>
+                        <span asp-validation-for="HeartRate" class="text-danger fs-9"></span>
+                    </div>
+
+                    <!-- SpO2 Oxygen Saturation -->
+                    <div class="col-md-6">
+                        <label asp-for="SpO2" class="vital-label"><i class="fa-solid fa-lungs text-success me-1"></i> SpO2 Oxygen Saturation (%)</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fa-solid fa-wind"></i></span>
+                            <input asp-for="SpO2" type="number" step="0.1" id="inputSpo2" class="form-control" placeholder="e.g. 98" oninput="checkSpo2(this.value)" required />
+                        </div>
+                        <small id="spo2Warning" class="text-danger fw-bold fs-9 mt-1 d-none"><i class="fa-solid fa-triangle-exclamation me-1"></i> Low Oxygen Alert (< 95%)</small>
+                        <span asp-validation-for="SpO2" class="text-danger fs-9"></span>
+                    </div>
+
+                    <!-- Blood Sugar -->
+                    <div class="col-md-6">
+                        <label asp-for="BloodSugar" class="vital-label"><i class="fa-solid fa-droplet text-success me-1"></i> Blood Sugar (mg/dL)</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fa-solid fa-vials"></i></span>
+                            <input asp-for="BloodSugar" type="number" step="0.1" class="form-control" placeholder="e.g. 110" />
+                        </div>
+                        <span asp-validation-for="BloodSugar" class="text-danger fs-9"></span>
+                    </div>
+
+                    <!-- Clinical Observation Notes -->
+                    <div class="col-12">
+                        <label asp-for="Notes" class="vital-label"><i class="fa-solid fa-notes-medical text-success me-1"></i> Nursing Observation & Symptoms Notes</label>
+                        <textarea asp-for="Notes" class="form-control" rows="3" placeholder="Enter specific observations, medication reactions, or nurse remarks..."></textarea>
+                        <span asp-validation-for="Notes" class="text-danger fs-9"></span>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="col-12 text-end mt-4">
+                        <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4 py-3 fw-semibold fs-8 me-2">
+                            <i class="fa-solid fa-arrow-left me-1"></i> Back to Dashboard
+                        </a>
+                        <button type="submit" class="btn btn-submit-workstation fs-8">
+                            <i class="fa-solid fa-cloud-arrow-up me-1"></i> Save & Sync to EMR Database
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- AOS, jQuery & SweetAlert Scripts -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        AOS.init({ once: true });
+    });
+
+    function fetchPatientDetails(patientId) {
+        if (!patientId) {
+            document.getElementById('telemetryBox').style.display = 'none';
+            return;
+        }
+
+        $.ajax({
+            url: '/Nursing/GetPatientDetails',
+            type: 'GET',
+            data: { patientId: patientId },
+            success: function (res) {
+                if (res.success) {
+                    document.getElementById('infoPatientName').innerText = $("#patientDropdown option:selected").text();
+                    document.getElementById('infoUhid').innerText = res.uhid;
+                    document.getElementById('infoMobile').innerText = res.mobile;
+                    document.getElementById('infoDemographics').innerText = `${res.gender} / ${res.age} Yrs`;
+
+                    document.getElementById('telemetryBox').style.display = 'block';
+                }
+            }
+        });
+    }
+
+    function checkTemperature(val) {
+        const tempInput = document.getElementById('inputTemp');
+        const warning = document.getElementById('tempWarning');
+        if (parseFloat(val) > 100.4) {
+            tempInput.classList.add('warning-glow');
+            warning.classList.remove('d-none');
+        } else {
+            tempInput.classList.remove('warning-glow');
+            warning.classList.add('d-none');
+        }
+    }
+
+    function checkSpo2(val) {
+        const spo2Input = document.getElementById('inputSpo2');
+        const warning = document.getElementById('spo2Warning');
+        if (parseFloat(val) < 95 && val !== "") {
+            spo2Input.classList.add('warning-glow');
+            warning.classList.remove('d-none');
+        } else {
+            spo2Input.classList.remove('warning-glow');
+            warning.classList.add('d-none');
+        }
+    }
+</script>

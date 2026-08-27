@@ -1,0 +1,165 @@
+﻿@model IEnumerable<HospitalManagementSystem.Models.User>
+@using Microsoft.AspNetCore.Http
+
+@{
+    ViewData["Title"] = "Manage Staff & Users - LifeCare HMS";
+    Layout = "_Layout";
+}
+
+<!-- FontAwesome & SweetAlert2 -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<style>
+    :root {
+        --deep-forest-night: #051610;
+        --forest-dark: #0A2417;
+        --brand-green-main: #2E7D32;
+        --brand-green-dark: #1B5E20;
+        --accent-mint: #81C784;
+        --bg-light-mint: #ECF8EE;
+        --border-soft: #D1E7D6;
+        --text-dark: #0F291E;
+        --text-muted: #52796F;
+    }
+
+    body {
+        background-color: var(--bg-light-mint) !important;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        color: var(--text-dark);
+    }
+
+    .admin-card {
+        background: #FFFFFF;
+        border: 1px solid var(--border-soft);
+        border-radius: 20px;
+        padding: 28px;
+        box-shadow: 0 10px 30px rgba(27, 94, 32, 0.05);
+        margin-bottom: 30px;
+    }
+
+    .table-custom th {
+        background-color: #F4FBF4;
+        color: #1B5E20;
+        font-weight: 700;
+        border-bottom: 2px solid var(--border-soft);
+        padding: 16px;
+        font-size: 0.88rem;
+    }
+
+    .table-custom td {
+        padding: 16px;
+        vertical-align: middle;
+        font-size: 0.9rem;
+    }
+
+    .btn-green-pill {
+        background: var(--brand-green-main);
+        color: #FFFFFF !important;
+        font-weight: 700;
+        font-size: 0.85rem;
+        padding: 8px 20px;
+        border-radius: 30px;
+        text-decoration: none;
+        transition: all 0.25s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: none;
+    }
+
+        .btn-green-pill:hover {
+            background: var(--brand-green-dark);
+            box-shadow: 0 6px 15px rgba(46, 125, 50, 0.3);
+        }
+</style>
+
+<div class="container-fluid px-4 py-4">
+
+    <!-- HEADER & ONBOARD BUTTON -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <h2 class="fw-extrabold text-dark m-0" style="letter-spacing: -0.5px;">
+                <i class="fa-solid fa-users-gear text-success me-2"></i> Staff & User Directory
+            </h2>
+            <p class="text-muted fs-8 mt-1 mb-0">
+                Manage registered doctors, nurses, administrative staff, and patients in LifeCare EMR database.
+            </p>
+        </div>
+        <div>
+            <a asp-controller="Admin" asp-action="RegisterStaff" class="btn-green-pill">
+                <i class="fa-solid fa-user-plus"></i> Onboard New Staff
+            </a>
+        </div>
+    </div>
+
+    <!-- STAFF DIRECTORY TABLE CARD -->
+    <div class="admin-card">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h5 class="fw-bold text-dark m-0"><i class="fa-solid fa-address-book text-success me-2"></i>All System Accounts</h5>
+            <span class="badge bg-success bg-opacity-10 text-success border border-success px-3 py-2 rounded-pill fw-bold">
+                Total Users: @(Model?.Count() ?? 0)
+            </span>
+        </div>
+
+        @if (Model != null && Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-custom table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>User ID</th>
+                            <th>Full Name</th>
+                            <th>Username</th>
+                            <th>Email Address</th>
+                            <th>Mobile</th>
+                            <th>Role / Access</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var user in Model)
+                        {
+                            <tr>
+                                <td><strong class="text-dark">#USR-@user.UserId</strong></td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="bg-success text-white fw-bold d-flex align-items-center justify-content-center rounded-circle shadow-sm" style="width: 32px; height: 32px; font-size: 0.85rem;">
+                                            @user.FullName.Substring(0, 1).ToUpper()
+                                        </div>
+                                        <span class="fw-bold text-dark">@user.FullName</span>
+                                    </div>
+                                </td>
+                                <td><span class="text-muted">@@@user.Username</span></td>
+                                <td>@user.Email</td>
+                                <td>@user.Mobile</td>
+                                <td>
+                                    <span class="badge bg-light text-success border border-success px-3 py-1 rounded-pill fw-bold">
+                                        <i class="fa-solid fa-shield-halved me-1"></i> @(user.Role?.RoleName ?? "Staff")
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-success bg-opacity-10 text-success border border-success px-3 py-1 rounded-pill fw-bold" style="font-size:0.78rem;">
+                                        <i class="fa-solid fa-circle-check me-1"></i> Active
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5">
+                <i class="fa-solid fa-users-slash text-muted fs-1 mb-3 d-block"></i>
+                <h5 class="text-muted fw-bold">No Staff Accounts Found</h5>
+                <p class="text-muted fs-8 mb-3">Start by onboarding doctors or administrative staff using the button above.</p>
+                <a asp-controller="Admin" asp-action="RegisterStaff" class="btn-green-pill">
+                    <i class="fa-solid fa-user-plus"></i> Onboard First Staff Member
+                </a>
+            </div>
+        }
+    </div>
+
+</div>

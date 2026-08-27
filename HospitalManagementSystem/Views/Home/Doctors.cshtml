@@ -1,0 +1,371 @@
+﻿@model HospitalManagementSystem.Models.Doctor
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+
+@{
+    ViewData["Title"] = Model != null ? $"{Model.FullName} - Profile | LifeCare Hospital" : "Doctor Profile";
+    var departments = ViewData["Departments"] as List<string> ?? new List<string>();
+
+    // Session check for login guard
+    var userRole = HttpContextAccessor.HttpContext?.Session.GetString("UserRole");
+    bool isLoggedIn = !string.IsNullOrEmpty(userRole);
+}
+
+<!--=========================================================================
+      DOCTOR PROFILE STYLESHEET
+==========================================================================-->
+<style>
+    @@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+
+    .doctor-profile-viewport {
+        background: radial-gradient(circle at 10% 20%, #E8F5E9 0%, #F4FBF4 70%);
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        color: #081C15;
+        padding: 40px 0 80px;
+    }
+
+    .profile-card-glass {
+        background: #FFFFFF;
+        border-radius: 24px;
+        border: 1.5px solid #C8E6C9;
+        box-shadow: 0 20px 40px rgba(8, 28, 21, 0.08);
+        overflow: hidden;
+    }
+
+    .doctor-profile-img {
+        width: 100%;
+        height: 380px;
+        object-fit: cover;
+        border-radius: 20px;
+        box-shadow: 0 12px 30px rgba(8, 28, 21, 0.12);
+        border: 3px solid #FFFFFF;
+    }
+
+    .badge-specialty-pill {
+        background: rgba(46, 125, 50, 0.1);
+        border: 1px solid #2E7D32;
+        color: #2E7D32;
+        padding: 6px 18px;
+        border-radius: 30px;
+        font-weight: 700;
+        font-size: 0.85rem;
+        display: inline-block;
+    }
+
+    .quick-stat-box {
+        background: #F4FBF4;
+        border: 1px solid #D0E1D4;
+        border-radius: 16px;
+        padding: 16px;
+        text-align: center;
+    }
+
+    .custom-nav-tabs {
+        border-bottom: 2px solid #E2EFE2;
+        gap: 10px;
+    }
+
+        .custom-nav-tabs .nav-link {
+            border: none;
+            font-weight: 700;
+            color: #557060;
+            padding: 12px 24px;
+            border-radius: 12px 12px 0 0;
+            transition: all 0.3s ease;
+        }
+
+            .custom-nav-tabs .nav-link.active {
+                background-color: #2E7D32;
+                color: #FFFFFF;
+                box-shadow: 0 6px 15px rgba(46, 125, 50, 0.3);
+            }
+
+    .btn-emerald-glow {
+        background: linear-gradient(135deg, #2E7D32, #0E2A1A);
+        color: #FFFFFF !important;
+        border: none;
+        padding: 14px 28px;
+        border-radius: 30px;
+        font-weight: 800;
+        font-size: 0.95rem;
+        box-shadow: 0 8px 22px rgba(46, 125, 50, 0.32);
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+    }
+
+        .btn-emerald-glow:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(46, 125, 50, 0.5);
+        }
+</style>
+
+<div class="doctor-profile-viewport">
+    <div class="container">
+
+        <!-- Breadcrumb & Back Navigation -->
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index" class="text-success text-decoration-none fw-bold">Home</a></li>
+                <li class="breadcrumb-item active text-muted" aria-current="page">Doctor Profile</li>
+            </ol>
+        </nav>
+
+        @if (Model == null)
+        {
+            <div class="text-center p-5 bg-white rounded-4 shadow-sm border">
+                <div class="fs-1 text-danger mb-3"><i class="fa-solid fa-user-slash"></i></div>
+                <h3 class="fw-bold">Doctor Profile Not Found</h3>
+                <p class="text-muted">The requested consultant profile does not exist or has been removed.</p>
+                <a asp-controller="Home" asp-action="Index" class="btn btn-success rounded-pill px-4 mt-2">Back to Home</a>
+            </div>
+        }
+        else
+        {
+            <div class="row g-4">
+
+                <!-- LEFT COLUMN: PHOTO & TRUST METRICS -->
+                <div class="col-lg-4">
+                    <div class="profile-card-glass p-4 text-center">
+                        <img src="@(!string.IsNullOrEmpty(Model.ImageUrl) ? Model.ImageUrl : "https://images.unsplash.com/photo-1622253692010-333f2da6031d?q=80&w=400&auto=format&fit=crop")"
+                             class="doctor-profile-img mb-3"
+                             alt="@Model.FullName"
+                             onerror="this.src='https://images.unsplash.com/photo-1537368910025-700350fe46c7?q=80&w=400&auto=format&fit=crop'">
+
+                        <div class="mb-3">
+                            <span class="badge bg-success text-white px-3 py-2 rounded-pill fw-bold">
+                                <i class="fa-solid fa-circle-check me-1"></i> 🟢 Verified Consultant
+                            </span>
+                        </div>
+
+                        <div class="row g-2 mb-4">
+                            <div class="col-6">
+                                <div class="quick-stat-box">
+                                    <h5 class="fw-bold text-success m-0">15+</h5>
+                                    <small class="text-muted fs-8">Years Exp.</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="quick-stat-box">
+                                    <h5 class="fw-bold text-success m-0">4.9 ⭐</h5>
+                                    <small class="text-muted fs-8">Rating</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="text-start border-top pt-3">
+                            <p class="text-muted fs-8 mb-2"><i class="fa-solid fa-hospital text-success me-2"></i><strong>Hospital:</strong> LifeCare Research Centre</p>
+                            <p class="text-muted fs-8 mb-2"><i class="fa-solid fa-location-dot text-success me-2"></i><strong>Location:</strong> Sector-62, Noida</p>
+                            <p class="text-muted fs-8 mb-0"><i class="fa-solid fa-phone text-success me-2"></i><strong>Helpline:</strong> +91 98765-43210</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT COLUMN: MAIN DETAILS & TABS -->
+                <div class="col-lg-8">
+                    <div class="profile-card-glass p-4 p-md-5">
+
+                        <!-- Header Title & Department -->
+                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4 pb-3 border-bottom">
+                            <div>
+                                <span class="badge-specialty-pill mb-2">@Model.Department</span>
+                                <h2 class="fw-bold text-dark m-0">@Model.FullName</h2>
+                                <p class="text-muted fs-7 mt-1 mb-0">@Model.Qualification | Senior Specialist Consultant</p>
+                            </div>
+                            <div class="text-md-end">
+                                <span class="text-muted fs-8 d-block">Consultation Fee</span>
+                                <h3 class="fw-bold text-success m-0">₹@Model.ConsultationFee</h3>
+                            </div>
+                        </div>
+
+                        <!-- TAB NAVIGATION -->
+                        <ul class="nav nav-tabs custom-nav-tabs" id="doctorProfileTab" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="overview-tab" data-bs-toggle="tab" data-bs-target="#overview-pane" type="button" role="tab">Overview</button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="services-tab" data-bs-toggle="tab" data-bs-target="#services-pane" type="button" role="tab">Expertise & Services</button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="timings-tab" data-bs-toggle="tab" data-bs-target="#timings-pane" type="button" role="tab">OPD Timings</button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="reviews-tab" data-bs-toggle="tab" data-bs-target="#reviews-pane" type="button" role="tab">Reviews</button>
+                            </li>
+                        </ul>
+
+                        <!-- TAB CONTENT PANES -->
+                        <div class="tab-content pt-4" id="doctorProfileTabContent">
+
+                            <!-- 1. OVERVIEW PANE -->
+                            <div class="tab-pane fade show active" id="overview-pane" role="tabpanel">
+                                <h5 class="fw-bold text-dark mb-3">About @Model.FullName</h5>
+                                <p class="text-muted fs-7 leading-relaxed mb-4">
+                                    Dr. @Model.FullName is a distinguished senior consultant specializing in <strong>@Model.Department</strong> at LifeCare Hospital & Research Centre. With extensive clinical expertise in managing critical interventions, advanced diagnostics, and personalized patient recovery programs, Dr. @Model.FullName is committed to delivering world-class healthcare standards.
+                                </p>
+
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <div class="p-3 bg-light rounded-3 border">
+                                            <h6 class="fw-bold text-dark mb-1"><i class="fa-solid fa-graduation-cap text-success me-2"></i>Qualification</h6>
+                                            <p class="text-muted fs-7 m-0">@Model.Qualification (AIIMS Alumnus)</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="p-3 bg-light rounded-3 border">
+                                            <h6 class="fw-bold text-dark mb-1"><i class="fa-solid fa-id-card text-success me-2"></i>Registration / License</h6>
+                                            <p class="text-muted fs-7 m-0">NMC Verified / MCI-2026-8942</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 2. SERVICES PANE -->
+                            <div class="tab-pane fade" id="services-pane" role="tabpanel">
+                                <h5 class="fw-bold text-dark mb-3">Specialized Clinical Services</h5>
+                                <ul class="list-unstyled text-muted fs-7 row g-2">
+                                    <li class="col-md-6"><i class="fa-solid fa-check text-success me-2"></i>Advanced @Model.Department Consultation</li>
+                                    <li class="col-md-6"><i class="fa-solid fa-check text-success me-2"></i>Minimally Invasive Diagnostics</li>
+                                    <li class="col-md-6"><i class="fa-solid fa-check text-success me-2"></i>Emergency Critical Care Management</li>
+                                    <li class="col-md-6"><i class="fa-solid fa-check text-success me-2"></i>Post-Operative Rehabilitation</li>
+                                    <li class="col-md-6"><i class="fa-solid fa-check text-success me-2"></i>Preventive Health Checkups</li>
+                                    <li class="col-md-6"><i class="fa-solid fa-check text-success me-2"></i>Pediatric & Geriatric Specialized Support</li>
+                                </ul>
+                            </div>
+
+                            <!-- 3. TIMINGS PANE -->
+                            <div class="tab-pane fade" id="timings-pane" role="tabpanel">
+                                <h5 class="fw-bold text-dark mb-3">OPD Consultation Hours</h5>
+                                <div class="table-responsive">
+                                    <table class="table table-bordered fs-7">
+                                        <thead class="table-success text-success">
+                                            <tr>
+                                                <th>Day</th>
+                                                <th>Morning Session</th>
+                                                <th>Evening Session</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr><td>Monday - Friday</td><td>09:00 AM - 01:00 PM</td><td>04:00 PM - 08:00 PM</td></tr>
+                                            <tr><td>Saturday</td><td>09:00 AM - 02:00 PM</td><td>Emergency On-Call</td></tr>
+                                            <tr><td colspan="3" class="text-center text-danger fw-bold">Emergency & ICU Duties Only</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- 4. REVIEWS PANE -->
+                            <div class="tab-pane fade" id="reviews-pane" role="tabpanel">
+                                <h5 class="fw-bold text-dark mb-3">Verified Patient Testimonials</h5>
+                                <div class="p-3 bg-light rounded-3 border mb-3">
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <strong>Amitabh S.</strong>
+                                        <span class="text-warning">⭐⭐⭐⭐⭐</span>
+                                    </div>
+                                    <p class="text-muted fs-7 m-0">"Extremely polite, patient, and diagnostic accuracy is top-notch. Highly recommend Dr. @Model.FullName."</p>
+                                </div>
+                                <div class="p-3 bg-light rounded-3 border">
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <strong>Priya M.</strong>
+                                        <span class="text-warning">⭐⭐⭐⭐⭐</span>
+                                    </div>
+                                    <p class="text-muted fs-7 m-0">"The online token booking and consultation experience was seamless. Very well-equipped hospital."</p>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- Bottom Booking Action Box with Login Guard -->
+                        <div class="mt-5 pt-4 border-top d-flex flex-column flex-sm-row align-items-center justify-content-between gap-3">
+                            <div>
+                                <small class="text-muted d-block">Ready to consult?</small>
+                                <strong class="text-dark fs-6">Instant Digital OPD Pass Generation</strong>
+                            </div>
+                            @if (isLoggedIn)
+                            {
+                                <button type="button" class="btn-emerald-glow py-3 px-4" data-bs-toggle="modal" data-bs-target="#opdBookingModal" onclick="preselectDoctor('@Model.DoctorId', '@Model.Department')">
+                                    🎟️ Book Slot With @Model.FullName
+                                </button>
+                            }
+                            else
+                            {
+                                <a asp-controller="Account" asp-action="SignIn" class="btn-emerald-glow py-3 px-4 text-decoration-none">
+                                    🎟️ Book Slot With @Model.FullName
+                                </a>
+                            }
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        }
+
+    </div>
+</div>
+
+<!--=========================================================================
+      SLEEK OPD TOKEN GENERATOR MODAL DRAWER
+==========================================================================-->
+@if (isLoggedIn)
+{
+    <div class="modal fade" id="opdBookingModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 rounded-4 shadow-lg overflow-hidden">
+                <div class="modal-header text-white p-4" style="background: linear-gradient(135deg, #0E2A1A, #2E7D32);">
+                    <div>
+                        <h4 class="modal-title fw-bold m-0">🎟️ Digital OPD Token Engine</h4>
+                        <small class="text-white-50">Instant Patient Queue Pass Generator</small>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4 bg-light">
+                    <form id="modalQuickBookingForm" asp-controller="Appointments" asp-action="Book" method="post">
+                        @Html.AntiForgeryToken()
+                        <div class="mb-3">
+                            <label class="form-label fw-bold fs-7 text-secondary">Clinical Department</label>
+                            <select class="form-select rounded-3 fs-7" id="modalDepartmentSelect" name="DepartmentId" required>
+                                <option value="" selected disabled>Select Department...</option>
+                                @foreach (var dept in departments)
+                                {
+                                    <option value="@dept">@dept</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold fs-7 text-secondary">Consultant Specialist</label>
+                            <select class="form-select rounded-3 fs-7" id="modalDoctorSelect" name="DoctorId" required>
+                                <option value="" selected disabled>Select Doctor...</option>
+                                @if (Model != null)
+                                {
+                                    <option value="@Model.DoctorId" data-dept="@Model.Department" selected>@Model.FullName (@Model.Department)</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-bold fs-7 text-secondary">Appointment Date</label>
+                            <input type="date" class="form-control rounded-3 fs-7" name="AppointmentDate" value="@DateTime.Today.ToString("yyyy-MM-dd")" min="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                        </div>
+                        <button type="submit" class="btn-emerald-glow w-100 justify-content-center py-3 fs-6">
+                            GENERATE DIGITAL OPD PASS
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        function preselectDoctor(doctorId, department) {
+            const modalDeptSelect = document.getElementById('modalDepartmentSelect');
+            const modalDocSelect = document.getElementById('modalDoctorSelect');
+            if (modalDeptSelect) modalDeptSelect.value = department;
+            if (modalDocSelect) modalDocSelect.value = doctorId;
+        }
+    </script>
+}

@@ -1,0 +1,271 @@
+﻿@model IEnumerable<HospitalManagementSystem.Models.Appointment>
+
+@{
+    ViewData["Title"] = "Hospital Performance & Analytics Reports - LifeCare HMS";
+    Layout = "_Layout";
+}
+
+<!-- FontAwesome & Google Fonts -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<!-- AOS Animation Library CSS -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
+
+<style>
+    :root {
+        --brand-green: #2E7D32;
+        --brand-dark: #1B5E20;
+        --accent-mint: #E8F5E9;
+        --bg-canvas: #F8FAF9;
+        --card-bg: #FFFFFF;
+        --text-main: #1E293B;
+        --text-muted: #64748B;
+        --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
+        --radius-lg: 20px;
+        --radius-md: 16px;
+    }
+
+    body {
+        background-color: var(--bg-canvas) !important;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        color: var(--text-main);
+    }
+
+    /* Clean Minimalist Header with Left Emerald Accent Border */
+    .reports-header-clean {
+        background: #FFFFFF;
+        border-radius: var(--radius-lg);
+        padding: 30px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+        border: 1px solid #E2E8F0;
+        border-left: 5px solid var(--brand-green);
+        margin-bottom: 25px;
+    }
+
+    /* Premium KPI Summary Cards with Clear Borders */
+    .kpi-card {
+        background: #FFFFFF;
+        border-radius: var(--radius-md);
+        border: 1px solid #E2E8F0;
+        border-bottom: 3px solid #CBD5E1;
+        padding: 22px;
+        box-shadow: var(--card-shadow);
+        transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+        .kpi-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(46, 125, 50, 0.08);
+            border-color: #81C784;
+            border-bottom-color: var(--brand-green);
+        }
+
+    /* Modern Table Card Container with Fine Border */
+    .reports-table-card {
+        background: var(--card-bg);
+        border-radius: var(--radius-lg);
+        border: 1px solid #E2E8F0;
+        box-shadow: var(--card-shadow);
+        overflow: hidden;
+    }
+
+    .table th {
+        background-color: #F8FAF9;
+        color: var(--text-main);
+        font-weight: 700;
+        border-bottom: 2px solid #E2E8F0;
+        padding: 16px 20px;
+        font-size: 0.82rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .table td {
+        padding: 16px 20px;
+        vertical-align: middle;
+        font-size: 0.9rem;
+        border-bottom: 1px solid #F1F5F9;
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: #F4FBF4;
+        transition: background-color 0.2s ease;
+    }
+
+    /* Typewriter Cursor */
+    .typewriter-text {
+        border-right: 2px solid var(--brand-green);
+        white-space: nowrap;
+        animation: blink 0.75s step-end infinite;
+    }
+
+    @@keyframes blink {
+        from, to {
+            border-color: transparent
+        }
+
+        50% {
+            border-color: var(--brand-green);
+        }
+    }
+</style>
+
+<div class="container py-4">
+    <!-- Header Section (Clean, White with Left Border Accent) -->
+    <div class="reports-header-clean d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-4" data-aos="fade-down" data-aos-duration="700">
+        <div>
+            <div class="mb-2" style="background: var(--accent-mint); color: var(--brand-green); padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; display:inline-block; font-weight: 700; border: 1px solid #C8E6C9;">
+                <i class="fa-solid fa-chart-line me-1"></i> Executive Intelligence & Analytics
+            </div>
+            <h2 class="fw-extrabold text-dark mb-1" style="font-size: 1.8rem;">Hospital Performance & Analytical Reports</h2>
+            <p class="text-muted mb-0 fs-8 typewriter-text" id="typewriterSub">Real-time supervision of patient footfalls, appointment metrics and clinical telemetry.</p>
+        </div>
+
+        <div>
+            <a href="@Url.Action("Index", "Admin")" class="btn btn-outline-success rounded-pill px-4 py-2 fw-bold fs-8 shadow-sm bg-white border-2">
+                <i class="fa-solid fa-arrow-left me-1"></i> Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- KPI Metric Summary Grid with Defined Borders & Icons -->
+    <div class="row g-4 mb-4" data-aos="fade-up" data-aos-duration="800">
+        <div class="col-sm-6 col-xl-3">
+            <div class="kpi-card d-flex align-items-center gap-3">
+                <div class="bg-success bg-opacity-10 text-success rounded-3 d-flex align-items-center justify-content-center border border-success border-opacity-25" style="width: 52px; height: 52px; font-size: 1.3rem;">
+                    <i class="fa-solid fa-hospital-user"></i>
+                </div>
+                <div>
+                    <span class="text-muted fs-9 text-uppercase fw-bold d-block">Total Patients</span>
+                    <h3 class="fw-extrabold text-dark mb-0">@(ViewBag.TotalPatients ?? 0)</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="kpi-card d-flex align-items-center gap-3">
+                <div class="bg-primary bg-opacity-10 text-primary rounded-3 d-flex align-items-center justify-content-center border border-primary border-opacity-25" style="width: 52px; height: 52px; font-size: 1.3rem;">
+                    <i class="fa-solid fa-calendar-check"></i>
+                </div>
+                <div>
+                    <span class="text-muted fs-9 text-uppercase fw-bold d-block">Total Bookings</span>
+                    <h3 class="fw-extrabold text-dark mb-0">@(ViewBag.TotalAppointments ?? 0)</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="kpi-card d-flex align-items-center gap-3">
+                <div class="bg-warning bg-opacity-10 text-warning rounded-3 d-flex align-items-center justify-content-center border border-warning border-opacity-25" style="width: 52px; height: 52px; font-size: 1.3rem;">
+                    <i class="fa-solid fa-user-doctor"></i>
+                </div>
+                <div>
+                    <span class="text-muted fs-9 text-uppercase fw-bold d-block">Total Doctors</span>
+                    <h3 class="fw-extrabold text-dark mb-0">@(ViewBag.TotalDoctors ?? 0)</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="kpi-card d-flex align-items-center gap-3">
+                <div class="bg-info bg-opacity-10 text-info rounded-3 d-flex align-items-center justify-content-center border border-info border-opacity-25" style="width: 52px; height: 52px; font-size: 1.3rem;">
+                    <i class="fa-solid fa-bed-pulse"></i>
+                </div>
+                <div>
+                    <span class="text-muted fs-9 text-uppercase fw-bold d-block">Bed Capacity</span>
+                    <h3 class="fw-extrabold text-dark mb-0">@(ViewBag.TotalBeds ?? 0)</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Telemetry & Analytical Logs Table Card -->
+    <div class="reports-table-card" data-aos="fade-up" data-aos-duration="900">
+        <div class="p-3.5 border-bottom bg-light d-flex justify-content-between align-items-center">
+            <h5 class="fw-bold text-dark m-0 fs-8"><i class="fa-solid fa-file-waveform text-success me-2"></i> Recent Analytical Telemetry Logs</h5>
+            <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-1.5 rounded-pill fw-bold fs-9">Live Feed</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead>
+                    <tr>
+                        <th>Token Number</th>
+                        <th>Patient ID</th>
+                        <th>Doctor ID</th>
+                        <th>Appointment Timestamp</th>
+                        <th class="text-end">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            string badgeStyle = item.Status == "Confirmed"
+                            ? "background: #E8F5E9; color: #2E7D32; border: 1px solid #C8E6C9;"
+                            : "background: #FFF3E0; color: #E65100; border: 1px solid #FFE0B2;";
+
+                            <tr>
+                                <td>
+                                    <span class="fw-bold text-dark px-3 py-1.5 rounded-3 bg-light border shadow-sm">
+                                        <i class="fa-solid fa-ticket text-success me-1"></i> @item.TokenNumber
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-secondary border px-2.5 py-1 fw-bold">#PAT-@item.PatientId</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-secondary border px-2.5 py-1 fw-bold">#DOC-@item.DoctorId</span>
+                                </td>
+                                <td>
+                                    <span class="fw-semibold text-dark">
+                                        <i class="fa-regular fa-clock text-success me-1"></i> @item.AppointmentDate.ToString("dd MMM yyyy, hh:mm tt")
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    <span class="badge px-3 py-1.5 rounded-pill fw-bold fs-8 shadow-sm" style="@badgeStyle">
+                                        <i class="fa-solid fa-circle fs-9 me-1"></i> @item.Status
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center py-5">
+                                <div class="fs-1 text-muted mb-2"><i class="fa-solid fa-chart-pie text-warning"></i></div>
+                                <h4 class="fw-bold text-dark">No Telemetry Logs Found</h4>
+                                <p class="text-muted fs-8 mb-0">No analytical appointment records are currently available for reports.</p>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- AOS Animation Library JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        AOS.init({ once: true, offset: 50 });
+
+        // Typewriter Effect
+        const text = "Real-time supervision of patient footfalls, appointment metrics and clinical telemetry.";
+        let i = 0;
+        const speed = 30;
+        const subElement = document.getElementById("typewriterSub");
+        if(subElement) {
+            subElement.innerHTML = "";
+            function typeWriter() {
+                if (i < text.length) {
+                    subElement.innerHTML += text.charAt(i);
+                    i++;
+                    setTimeout(typeWriter, speed);
+                }
+            }
+            setTimeout(typeWriter, 300);
+        }
+    });
+</script>

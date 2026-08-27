@@ -1,0 +1,148 @@
+﻿<!--=========================================================================
+      ULTRA-DETAILED HIGH-TECH HOSPITAL COMMAND FOOTER TERMINAL
+==========================================================================-->
+<footer class="text-white pt-5 pb-3 mt-5 position-relative" style="background: radial-gradient(circle at 50% 0%, #0E2A1A 0%, #081C15 100%); border-top: 3px solid #2E7D32;">
+
+    <!-- 1. HERO CONNECTED QUICK-ACTION TERMINAL STRIP -->
+    <div class="container mb-5">
+        <div class="p-4 rounded-4 shadow-lg border border-success border-opacity-25" style="background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(12px);">
+            <div class="row align-items-center gy-3">
+                <div class="col-lg-7">
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <span class="live-dot" style="width: 10px; height: 10px; background-color: #00FF87; border-radius: 50%; box-shadow: 0 0 10px #00FF87; display: inline-block;"></span>
+                        <small class="text-success fw-bold text-uppercase" style="letter-spacing: 1px;">24/7 Digital Health Hub Active</small>
+                    </div>
+                    <h4 class="fw-bold m-0 text-white">Need Urgent Medical Care or Doctor Consultation?</h4>
+                    <p class="text-white-50 fs-7 m-0 mt-1">Generate your online OPD Token or trigger 108 Emergency ICU Triage in under 30 seconds.</p>
+                </div>
+                <div class="col-lg-5 text-lg-end">
+                    <div class="d-flex flex-wrap gap-2 justify-content-lg-end">
+                        <button type="button" class="btn btn-success fw-bold px-4 py-2 rounded-pill shadow-sm" data-bs-toggle="modal" data-bs-target="#opdBookingModal">
+                            🎟️ Book OPD Token
+                        </button>
+                        <a href="tel:108" class="btn btn-outline-danger fw-bold px-4 py-2 rounded-pill text-white border-danger">
+                            🚑 Call 108 Emergency
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. MAIN DETAILED FOOTER NAVIGATION CONTENT -->
+    <div class="container">
+        <div class="row g-4 pb-4">
+
+            <!-- COLUMN 1: BRAND IDENTITY & LIVE STATUS -->
+            <div class="col-lg-4 col-md-6">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <div class="logo-icon text-white p-2 rounded-3" style="background: linear-gradient(135deg, #4CAF50, #2E7D32);">
+                        <i class="fa-solid fa-heart-pulse fa-xl"></i>
+                    </div>
+                    <div>
+                        <span class="fw-bold fs-4 text-white d-block leading-tight">LifeCare Hospital</span>
+                        <small class="text-success fw-semibold" style="font-size: 0.75rem;">& RESEARCH CENTRE</small>
+                    </div>
+                </div>
+                <p class="text-white-50 fs-7 leading-relaxed mb-4" style="font-size: 0.88rem;">
+                    Architecting next-generation clinical frameworks in India. Fully equipped 24/7 ICU triage, automated AI pathology diagnostics, paperless digital UHID medical records, and digital OPD queue management.
+                </p>
+
+                <!-- Live Status Card connected to Hero Section -->
+                <div class="p-3 rounded-3 mb-4 border border-secondary border-opacity-25" style="background: rgba(0,0,0,0.3);">
+                    <div class="d-flex align-items-center justify-content-between fs-8">
+                        <span class="text-white-50"><i class="fa-solid fa-clock text-success me-1"></i> Triage Status:</span>
+                        <span class="text-success fw-bold">🟢 Active & Monitored</span>
+                    </div>
+                    <div class="d-flex align-items-center justify-content-between fs-8 mt-1">
+                        <span class="text-white-50"><i class="fa-solid fa-truck-medical text-danger me-1"></i> Avg Ambulance Wait:</span>
+                        <span class="text-white fw-bold">&lt; 10 Mins</span>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <a href="#" class="btn btn-outline-light rounded-circle btn-sm" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" class="btn btn-outline-light rounded-circle btn-sm" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                    <a href="#" class="btn btn-outline-light rounded-circle btn-sm" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                    <a href="https://wa.me/919876543210" target="_blank" class="btn btn-outline-light rounded-circle btn-sm" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+                </div>
+            </div>
+
+            <!-- COLUMN 2: CLINICAL SPECIALTIES (CONNECTED TO HERO TRIAGE) -->
+            <div class="col-lg-2 col-md-6">
+                <h6 class="text-success fw-bold text-uppercase mb-3" style="letter-spacing: 1px;">Specialties</h6>
+                <ul class="list-unstyled fs-7 leading-loose" style="font-size: 0.88rem;">
+                    <li class="mb-2"><a href="#doctorsGridSection" onclick="filterDoctors('Cardiology', this)" class="text-white-50 text-decoration-none hover-emerald"><i class="fa-solid fa-angle-right me-1 text-success fs-8"></i> Cardiology Care</a></li>
+                    <li class="mb-2"><a href="#doctorsGridSection" onclick="filterDoctors('Neurology', this)" class="text-white-50 text-decoration-none hover-emerald"><i class="fa-solid fa-angle-right me-1 text-success fs-8"></i> Neurology Care</a></li>
+                    <li class="mb-2"><a href="#doctorsGridSection" onclick="filterDoctors('Orthopedics', this)" class="text-white-50 text-decoration-none hover-emerald"><i class="fa-solid fa-angle-right me-1 text-success fs-8"></i> Orthopedic Surgery</a></li>
+                    <li class="mb-2"><a href="#doctorsGridSection" onclick="filterDoctors('Pediatrics', this)" class="text-white-50 text-decoration-none hover-emerald"><i class="fa-solid fa-angle-right me-1 text-success fs-8"></i> Child Pediatrics</a></li>
+                    <li class="mb-2"><a href="#facilitiesSection" class="text-white-50 text-decoration-none hover-emerald"><i class="fa-solid fa-angle-right me-1 text-success fs-8"></i> Robotic Surgery OT</a></li>
+                    <li class="mb-2"><a href="#facilitiesSection" class="text-white-50 text-decoration-none hover-emerald"><i class="fa-solid fa-angle-right me-1 text-success fs-8"></i> AI Pathology Lab</a></li>
+                </ul>
+            </div>
+
+            <!-- COLUMN 3: PATIENT CARE & HERO QUICK LINKS -->
+            <div class="col-lg-3 col-md-6">
+                <h6 class="text-success fw-bold text-uppercase mb-3" style="letter-spacing: 1px;">Patient Terminals</h6>
+                <ul class="list-unstyled fs-7 leading-loose" style="font-size: 0.88rem;">
+                    <li class="mb-2">
+                        <a href="#" data-bs-toggle="modal" data-bs-target="#opdBookingModal" class="text-white-50 text-decoration-none fw-semibold">
+                            <i class="fa-solid fa-ticket me-2 text-success"></i> Generate OPD Token Pass
+                        </a>
+                    </li>
+                    <li class="mb-2">
+                        <a asp-controller="Patient" asp-action="History" class="text-white-50 text-decoration-none">
+                            <i class="fa-solid fa-file-invoice me-2 text-success"></i> Digital UHID Record Sync
+                        </a>
+                    </li>
+                    <li class="mb-2">
+                        <a asp-controller="Admin" asp-action="BedManagement" class="text-white-50 text-decoration-none">
+                            <i class="fa-solid fa-bed me-2 text-success"></i> Live ICU Bed Matrix Telemetry
+                        </a>
+                    </li>
+                    <li class="mb-2">
+                        <a href="#aboutSection" class="text-white-50 text-decoration-none">
+                            <i class="fa-solid fa-shield-cat me-2 text-success"></i> Clinical Quality Index & NABH
+                        </a>
+                    </li>
+                    <li class="mb-2 mt-3">
+                        <a href="tel:108" class="text-danger fw-bold text-decoration-none p-2 rounded bg-danger bg-opacity-10 border border-danger border-opacity-25 d-inline-block w-100">
+                            <i class="fa-solid fa-phone-volume me-2"></i> Hotline: 108 (24x7 Ambulance)
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- COLUMN 4: LOCATION, SECURITY & CERTIFICATIONS -->
+            <div class="col-lg-3 col-md-6">
+                <h6 class="text-success fw-bold text-uppercase mb-3" style="letter-spacing: 1px;">Clinical Location & Hub</h6>
+                <p class="fs-7 text-white-50 mb-2"><i class="fas fa-location-dot text-success me-2"></i> Institutional Area, Sector-62, Noida, UP - 201309</p>
+                <p class="fs-7 text-white-50 mb-2"><i class="fas fa-envelope text-success me-2"></i> care@lifecarehospital.com</p>
+                <p class="fs-7 text-white-50 mb-3"><i class="fas fa-shield-halved text-success me-2"></i> 256-Bit SSL Encrypted Health Records</p>
+
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    <span class="badge bg-success px-3 py-2 fs-8"><i class="fa-solid fa-award me-1"></i> NABH Accredited</span>
+                    <span class="badge bg-light text-dark px-3 py-2 fs-8"><i class="fa-solid fa-microscope me-1"></i> NABL Certified Lab</span>
+                    <span class="badge bg-outline-light text-white-50 border px-3 py-2 fs-8"><i class="fa-solid fa-user-shield me-1"></i> ISO 9001:2026</span>
+                </div>
+            </div>
+
+        </div>
+
+        <hr class="border-secondary opacity-25">
+
+        <!-- BOTTOM COPYRIGHT BAR -->
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center fs-8 pt-2 text-white-50" style="font-size: 0.82rem;">
+            <div>
+                © @DateTime.Now.Year LifeCare Hospital & Research Centre. All Rights Reserved.
+            </div>
+            <div class="d-flex gap-3 mt-2 mt-md-0">
+                <a href="#" class="text-decoration-none text-white-50">Privacy Policy</a>
+                <span>|</span>
+                <a href="#" class="text-decoration-none text-white-50">Terms of Service</a>
+                <span>|</span>
+                <a href="#" class="text-decoration-none text-white-50">NABH Compliance</a>
+            </div>
+        </div>
+    </div>
+</footer>

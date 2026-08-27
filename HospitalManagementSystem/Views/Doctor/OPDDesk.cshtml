@@ -1,0 +1,360 @@
+﻿@{
+    ViewData["Title"] = "OPD Clinical Workstation - LifeCare HMS";
+    Layout = "_Layout";
+}
+
+<!-- FontAwesome & Google Fonts -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<style>
+    :root {
+        --brand-green: #2E7D32;
+        --brand-dark: #1B5E20;
+        --accent-mint: #E8F5E9;
+        --bg-canvas: #F8FAF9;
+        --card-bg: #FFFFFF;
+        --text-main: #1E293B;
+        --text-muted: #64748B;
+        --border-soft: #E2E8F0;
+        --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+        --radius-lg: 20px;
+        --radius-md: 16px;
+    }
+
+    body {
+        background-color: var(--bg-canvas) !important;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        color: var(--text-main);
+    }
+
+    .opd-header-clean {
+        background: #FFFFFF;
+        border-radius: var(--radius-lg);
+        padding: 25px 30px;
+        box-shadow: var(--card-shadow);
+        border: 1px solid var(--border-soft);
+        border-left: 6px solid var(--brand-green);
+        margin-bottom: 25px;
+    }
+
+    .card-custom {
+        background: var(--card-bg);
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border-soft);
+        box-shadow: var(--card-shadow);
+        padding: 25px;
+        margin-bottom: 25px;
+        transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .form-control, .form-select {
+        border-radius: 12px;
+        border: 1px solid var(--border-soft);
+        padding: 12px 15px;
+        font-size: 0.9rem;
+        background: #F8FAF9;
+        transition: all 0.2s ease;
+    }
+
+        .form-control:focus, .form-select:focus {
+            background: #FFFFFF;
+            border-color: var(--brand-green);
+            box-shadow: 0 0 0 4px rgba(46, 125, 50, 0.1);
+        }
+
+    .vitals-box {
+        background: var(--accent-mint);
+        border: 1px solid #C8E6C9;
+        border-radius: 14px;
+        padding: 16px;
+        text-align: center;
+        transition: transform 0.2s ease;
+    }
+
+        .vitals-box:hover {
+            transform: scale(1.02);
+            background: #DCEDC8;
+        }
+
+    .patient-info-item {
+        font-size: 0.88rem;
+        padding: 8px 0;
+        border-bottom: 1px dashed var(--border-soft);
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .template-chip {
+        background: #F1F8F1;
+        border: 1px solid #C8E6C9;
+        color: var(--brand-green);
+        font-size: 0.75rem;
+        padding: 4px 10px;
+        border-radius: 20px;
+        cursor: pointer;
+        font-weight: 700;
+        transition: all 0.2s;
+    }
+
+        .template-chip:hover {
+            background: var(--brand-green);
+            color: #FFF;
+        }
+</style>
+
+<div class="container-fluid px-4 py-4">
+
+    <!-- Header Section -->
+    <div class="opd-header-clean d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3" data-aos="fade-down" data-aos-duration="700">
+        <div>
+            <div class="mb-2" style="background: var(--accent-mint); color: var(--brand-green); padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; display:inline-block; font-weight: 700; border: 1px solid #C8E6C9;">
+                <i class="fa-solid fa-stethoscope me-1"></i> Active Clinical EMR Workstation
+            </div>
+            <h2 class="fw-extrabold text-dark mb-1" style="font-size: 1.8rem;">OPD Examination Desk</h2>
+            <p class="text-muted mb-0 fs-8">Examine live patient vitals fetched from database, record clinical observations, and prescribe E-Rx.</p>
+        </div>
+
+        <div class="d-flex gap-2">
+            <a asp-controller="Doctor" asp-action="Schedule" class="btn btn-outline-success rounded-pill px-3 py-2.5 fw-bold fs-8 shadow-sm bg-white border-2">
+                <i class="fa-solid fa-calendar-days me-1"></i> View Queue
+            </a>
+            <a asp-controller="Doctor" asp-action="Index" class="btn btn-outline-success rounded-pill px-4 py-2.5 fw-bold fs-8 shadow-sm bg-white border-2">
+                <i class="fa-solid fa-arrow-left me-1"></i> Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Workspace Grid -->
+    <div class="row g-4" data-aos="fade-up" data-aos-duration="800">
+
+        <!-- Left Column: Patient Selector & Live Vitals Summary -->
+        <div class="col-xl-4">
+            <div class="card-custom">
+                <h5 class="fw-bold text-dark mb-3 fs-8"><i class="fa-solid fa-user-injured text-success me-2"></i> Select Active Patient</h5>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold fs-9 text-muted">CHOOSE FROM APPOINTMENT QUEUE</label>
+                    <select id="patientSelect" class="form-select" onchange="loadPatientData(this.value)">
+                        <option value="">-- Select Patient from Queue --</option>
+                        @if (ViewBag.Patients != null)
+                        {
+                            foreach (var p in ViewBag.Patients)
+                            {
+                                <option value="@p.PatientId">@p.UHID - @p.FullName (Age: @p.Age)</option>
+                            }
+                        }
+                    </select>
+                </div>
+
+                <!-- Dynamic Patient Profile Card -->
+                <div id="patientProfileCard" class="d-none">
+                    <h6 class="fw-bold text-dark mb-2 fs-8"><i class="fa-solid fa-id-card text-success me-2"></i> Patient Overview</h6>
+                    <div class="bg-light p-3 rounded-4 border mb-4">
+                        <div class="patient-info-item">
+                            <span class="text-muted">UHID:</span>
+                            <strong id="lblUhid" class="text-dark">-</strong>
+                        </div>
+                        <div class="patient-info-item">
+                            <span class="text-muted">Mobile:</span>
+                            <strong id="lblMobile" class="text-dark">-</strong>
+                        </div>
+                        <div class="patient-info-item">
+                            <span class="text-muted">Gender / Age:</span>
+                            <strong id="lblGenderAge" class="text-dark">-</strong>
+                        </div>
+                    </div>
+
+                    <h6 class="fw-bold text-dark mb-3 fs-8"><i class="fa-solid fa-heart-pulse text-success me-2"></i> Real-Time Telemetry Vitals</h6>
+
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <div class="vitals-box">
+                                <small class="d-block text-muted fs-9 text-uppercase fw-bold">Temperature</small>
+                                <span id="lblTemp" class="fs-7 text-dark fw-extrabold">-</span>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="vitals-box">
+                                <small class="d-block text-muted fs-9 text-uppercase fw-bold">Blood Pressure</small>
+                                <span id="lblBp" class="fs-7 text-dark fw-extrabold">-</span>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="vitals-box">
+                                <small class="d-block text-muted fs-9 text-uppercase fw-bold">Heart Rate</small>
+                                <span id="lblHr" class="fs-7 text-dark fw-extrabold">-</span>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="vitals-box">
+                                <small class="d-block text-muted fs-9 text-uppercase fw-bold">SpO2 Level</small>
+                                <span id="lblSpo2" class="fs-7 text-dark fw-extrabold">-</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="noPatientSelected" class="text-center py-5 text-muted">
+                    <i class="fa-solid fa-user-clock fs-1 mb-2 text-success opacity-50"></i>
+                    <p class="fs-8 mb-0">Please select a patient from the dropdown above to load medical profile and vitals.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Prescription & Clinical Notes Form -->
+        <div class="col-xl-8">
+            <div class="card-custom">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold text-dark mb-0 fs-8"><i class="fa-solid fa-file-prescription text-success me-2"></i> Clinical Notes & Electronic Prescription (Rx)</h5>
+                    <div class="d-flex gap-1">
+                        <span class="template-chip" onclick="fillTemplate('fever')"><i class="fa-solid fa-bolt me-1"></i> Fever & Cold</span>
+                        <span class="template-chip" onclick="fillTemplate('bp')"><i class="fa-solid fa-heart me-1"></i> Hypertension</span>
+                    </div>
+                </div>
+
+                <form id="opdForm" onsubmit="submitPrescription(event)">
+                    <input type="hidden" id="selectedPatientId" name="patientId" />
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold fs-9 text-muted">CHIEF COMPLAINTS & DIAGNOSIS</label>
+                        <textarea id="txtDiagnosis" class="form-control" rows="3" placeholder="Enter patient symptoms, physical exam findings, and clinical diagnosis..." required></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold fs-9 text-muted">MEDICATIONS & DOSAGE INSTRUCTIONS</label>
+                        <textarea id="txtMedications" class="form-control" rows="4" placeholder="1. Tab. Paracetamol 650mg - 1 tab thrice a day after food for 5 days&#10;2. Cap. Amoxicillin 500mg - 1 tab twice a day..." required></textarea>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold fs-9 text-muted">INVESTIGATION ADVICE & FOLLOW-UP</label>
+                        <input type="text" id="txtAdvice" class="form-control" placeholder="e.g., Complete Blood Count (CBC), Review after 5 days">
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2">
+                        <button type="button" class="btn btn-outline-secondary rounded-pill px-4 py-2.5 fw-bold fs-8" onclick="resetForm()">Clear Form</button>
+                        <button type="submit" class="btn btn-success rounded-pill px-4 py-2.5 fw-bold fs-8 shadow-sm" style="background: var(--brand-green); border: none;">
+                            <i class="fa-solid fa-check-to-slot me-1"></i> Finalize & E-Sign Prescription
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- AOS Script -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        AOS.init({ once: true, offset: 50 });
+    });
+
+    // Quick Clinical Prescription Templates for Real Feel
+    function fillTemplate(type) {
+        if (type === 'fever') {
+            document.getElementById('txtDiagnosis').value = "Acute Viral Upper Respiratory Tract Infection with Mild Fever & Body Ache.";
+            document.getElementById('txtMedications').value = "1. Tab. Paracetamol 650mg - 1 tablet SOS (Max 3 times a day)\n2. Tab. Cetirizine 10mg - 1 tablet at bedtime for 3 days\n3. Cap. B-Complex - 1 capsule daily after breakfast";
+            document.getElementById('txtAdvice').value = "Steam inhalation twice daily, drink warm water, review after 3 days if fever persists.";
+        } else if (type === 'bp') {
+            document.getElementById('txtDiagnosis').value = "Essential Hypertension (Stage-1) with occasional mild headache.";
+            document.getElementById('txtMedications').value = "1. Tab. Telmisartan 40mg - 1 tablet once daily in the morning empty stomach\n2. Tab. Amlodipine 5.0mg - 1 tablet at night";
+            document.getElementById('txtAdvice').value = "Low sodium diet, regular morning walk for 30 mins, monitor BP daily.";
+        }
+    }
+
+    // AJAX Function to load patient details dynamically from Database
+    function loadPatientData(patientId) {
+        if (!patientId) {
+            document.getElementById('patientProfileCard').classList.add('d-none');
+            document.getElementById('noPatientSelected').classList.remove('d-none');
+            document.getElementById('selectedPatientId').value = '';
+            return;
+        }
+
+        document.getElementById('selectedPatientId').value = patientId;
+
+        $.ajax({
+            url: '@Url.Action("GetOPDPatientDetails", "Doctor")',
+            type: 'GET',
+            data: { patientId: patientId },
+            success: function (response) {
+                if (response.success) {
+                    document.getElementById('lblUhid').innerText = response.uhid;
+                    document.getElementById('lblMobile').innerText = response.mobile;
+                    document.getElementById('lblGenderAge').innerText = response.gender + ' / ' + response.age + ' yrs';
+
+                    document.getElementById('lblTemp').innerText = response.temperature;
+                    document.getElementById('lblBp').innerText = response.bp;
+                    document.getElementById('lblHr').innerText = response.heartRate;
+                    document.getElementById('lblSpo2').innerText = response.spo2;
+
+                    document.getElementById('noPatientSelected').classList.add('d-none');
+                    document.getElementById('patientProfileCard').classList.remove('d-none');
+                } else {
+                    Swal.fire('Error', 'Could not retrieve patient data.', 'error');
+                }
+            },
+            error: function () {
+                Swal.fire('Server Error', 'Failed to connect to database.', 'error');
+            }
+        });
+    }
+
+    // Submit Prescription Form Handler with Database AJAX Post
+    function submitPrescription(e) {
+        e.preventDefault();
+        var patientId = document.getElementById('selectedPatientId').value;
+        var diagnosis = document.getElementById('txtDiagnosis').value;
+        var medications = document.getElementById('txtMedications').value;
+        var advice = document.getElementById('txtAdvice').value;
+
+        if (!patientId) {
+            Swal.fire('Warning', 'Please select a patient from the dropdown first!', 'warning');
+            return;
+        }
+
+        $.ajax({
+            url: '@Url.Action("SavePrescription", "Doctor")',
+            type: 'POST',
+            data: {
+                patientId: patientId,
+                diagnosis: diagnosis,
+                medications: medications,
+                advice: advice
+            },
+            success: function (response) {
+                if (response.success) {
+                    Swal.fire({
+                        title: 'Prescription Saved & E-Signed!',
+                        text: response.message,
+                        icon: 'success',
+                        confirmButtonColor: '#2E7D32',
+                        confirmButtonText: 'OK'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            document.getElementById('opdForm').reset();
+                            document.getElementById('patientSelect').value = '';
+                            document.getElementById('patientProfileCard').classList.add('d-none');
+                            document.getElementById('noPatientSelected').classList.remove('d-none');
+                        }
+                    });
+                } else {
+                    Swal.fire('Error', response.message, 'error');
+                }
+            },
+            error: function () {
+                Swal.fire('Server Error', 'Failed to communicate with database.', 'error');
+            }
+        });
+    }
+
+    function resetForm() {
+        document.getElementById('opdForm').reset();
+    }
+</script>

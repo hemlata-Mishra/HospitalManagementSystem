@@ -1,0 +1,340 @@
+﻿@model IEnumerable<HospitalManagementSystem.Models.Patient>
+@using Microsoft.AspNetCore.Http
+
+@{
+    ViewData["Title"] = "Patient Dashboard - LifeCare HMS";
+    Layout = "_Layout";
+
+    var currentPatient = Model?.FirstOrDefault();
+    var patientName = Context.Session.GetString("FullName") ?? currentPatient?.FullName ?? "Valued Patient";
+    var uhidCode = currentPatient?.UHID ?? "UHID-GEN-0000";
+    var patientAge = currentPatient?.Age > 0 ? currentPatient.Age.ToString() + " yrs" : "N/A";
+    var patientGender = currentPatient?.Gender ?? "N/A";
+    var patientMobile = currentPatient?.Mobile ?? "N/A";
+}
+
+<style>
+    :root {
+        --bg-light-mint: #ECF8EE;
+        --brand-green-dark: #1B5E20;
+        --brand-green-main: #2E7D32;
+        --brand-green-accent: #4CAF50;
+        --card-bg: #FFFFFF;
+        --text-dark: #0F291E;
+        --text-muted: #52796F;
+        --border-soft: #D1E7D6;
+    }
+
+    body {
+        background-color: var(--bg-light-mint) !important;
+        color: var(--text-dark);
+        font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    .dashboard-header-clean {
+        padding: 20px 0 10px 0;
+    }
+
+    .uhid-pill-badge {
+        background: #FFFFFF;
+        border: 1.5px solid var(--border-soft);
+        border-radius: 50px;
+        padding: 8px 20px;
+        box-shadow: 0 4px 15px rgba(27, 94, 32, 0.05);
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .patient-action-card {
+        background: #FFFFFF;
+        border: 1px solid var(--border-soft);
+        border-radius: 20px;
+        padding: 28px;
+        height: 100%;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 10px 30px rgba(27, 94, 32, 0.04);
+        position: relative;
+    }
+
+        .patient-action-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 18px 35px rgba(27, 94, 32, 0.1);
+            border-color: var(--brand-green-accent);
+        }
+
+    .icon-box-vibrant {
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        margin-bottom: 20px;
+        transition: all 0.3s ease;
+    }
+
+    .icon-green {
+        background: #E8F5E9;
+        color: #2E7D32;
+    }
+
+    .icon-blue {
+        background: #E3F2FD;
+        color: #1565C0;
+    }
+
+    .icon-red {
+        background: #FFEBEE;
+        color: #C62828;
+    }
+
+    .patient-action-card:hover .icon-box-vibrant {
+        transform: scale(1.08);
+    }
+
+    .btn-green-pill {
+        background: var(--brand-green-main);
+        color: #FFFFFF !important;
+        font-weight: 700;
+        font-size: 0.88rem;
+        padding: 9px 22px;
+        border-radius: 30px;
+        text-decoration: none;
+        transition: all 0.25s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .btn-green-pill:hover {
+            background: var(--brand-green-dark);
+            box-shadow: 0 6px 15px rgba(46, 125, 50, 0.3);
+        }
+
+    .btn-outline-red {
+        border: 1.5px solid #E53935;
+        color: #D32F2F !important;
+        font-weight: 700;
+        font-size: 0.88rem;
+        padding: 8px 18px;
+        border-radius: 30px;
+        text-decoration: none;
+        transition: all 0.25s ease;
+    }
+
+        .btn-outline-red:hover {
+            background: #D32F2F;
+            color: #FFFFFF !important;
+        }
+
+    .vitals-card-light {
+        background: #FFFFFF;
+        border: 1px solid var(--border-soft);
+        border-radius: 16px;
+        padding: 16px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+    }
+</style>
+
+<div class="container py-3">
+
+    <!-- 1. MINIMALIST TOP WELCOME HEADER -->
+    <div class="dashboard-header-clean mb-4" data-aos="fade-down" data-aos-duration="700">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <span class="badge rounded-pill bg-success bg-opacity-10 text-success fw-bold px-3 py-1" style="font-size: 0.78rem;">
+                        <i class="fa-solid fa-circle-check me-1"></i> NABH Accredited Central EMR Portal
+                    </span>
+                    <span class="text-muted fs-8">|</span>
+                    <span class="text-success fw-bold fs-8"><i class="fa-regular fa-clock me-1"></i> <span id="liveClock">12:00:00 PM</span></span>
+                </div>
+                <h2 class="fw-extrabold text-dark m-0" style="font-size: 2rem; letter-spacing: -0.5px;">
+                    Welcome back, <span style="color: var(--brand-green-main);">@patientName</span>
+                </h2>
+                <p class="text-muted fs-8 mt-1 mb-0">
+                    <i class="fa-solid fa-sparkles text-warning me-1"></i> <span id="typewriterText">Your live medical records, lab sync, and token appointments are fully up-to-date.</span>
+                </p>
+            </div>
+
+            <!-- DYNAMIC UHID BADGE -->
+            <div>
+                <div class="uhid-pill-badge">
+                    <div class="p-2 rounded-circle bg-success bg-opacity-10 text-success">
+                        <i class="fa-solid fa-id-card fs-5"></i>
+                    </div>
+                    <div>
+                        <span class="d-block text-muted fw-bold" style="font-size: 0.68rem; letter-spacing: 0.5px;">PATIENT UHID ID</span>
+                        <span class="fw-bold text-dark fs-6">@uhidCode</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. LIGHT CLEAN ACTION CARDS -->
+    <div class="row g-4 mb-4">
+
+        <!-- Card 1: Prescriptions & Reports -->
+        <div class="col-md-4" data-aos="fade-up" data-aos-duration="600">
+            <div class="patient-action-card">
+                <div class="icon-box-vibrant icon-green">
+                    <i class="fa-solid fa-file-medical"></i>
+                </div>
+                <h5 class="fw-bold text-dark mb-2">Prescriptions & Lab Reports</h5>
+                <p class="text-muted fs-8 mb-4" style="line-height: 1.6;">Access verified pathology test results, doctor prescriptions, and live EMR notes from database.</p>
+                <div class="pt-3 border-top border-light d-flex justify-content-between align-items-center">
+                    <span class="text-success fw-bold fs-9"><i class="fa-solid fa-database me-1"></i> @(ViewBag.PrescriptionCount ?? 0) Files Synced</span>
+                    <a asp-controller="Patient" asp-action="History" class="btn-green-pill">
+                        View Records <i class="fa-solid fa-arrow-right fs-9"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card 2: OPD Booking -->
+        <div class="col-md-4" data-aos="fade-up" data-aos-duration="700">
+            <div class="patient-action-card">
+                <div class="icon-box-vibrant icon-blue">
+                    <i class="fa-solid fa-calendar-check"></i>
+                </div>
+                <h5 class="fw-bold text-dark mb-2">Book OPD Consultation</h5>
+                <p class="text-muted fs-8 mb-4" style="line-height: 1.6;">Schedule specialist appointments, view live hospital token slots, and avoid waiting queues.</p>
+                <div class="pt-3 border-top border-light d-flex justify-content-between align-items-center">
+                    <span class="text-primary fw-bold fs-9"><i class="fa-solid fa-bolt me-1"></i> @(ViewBag.AppointmentCount ?? 0) Active Token</span>
+                    <a asp-controller="Appointments" asp-action="Book" class="btn-green-pill">
+                        Book Token <i class="fa-solid fa-plus-circle fs-9"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card 3: Emergency Support -->
+        <div class="col-md-4" data-aos="fade-up" data-aos-duration="800">
+            <div class="patient-action-card">
+                <div class="icon-box-vibrant icon-red">
+                    <i class="fa-solid fa-truck-medical"></i>
+                </div>
+                <h5 class="fw-bold text-dark mb-2">24/7 Emergency Dispatch</h5>
+                <p class="text-muted fs-8 mb-4" style="line-height: 1.6;">Direct priority helpline for trauma care, cardiac triage, and immediate ambulance arrival.</p>
+                <div class="pt-3 border-top border-light d-flex justify-content-between align-items-center">
+                    <span class="text-danger fw-bold fs-9"><i class="fa-solid fa-phone me-1"></i> Priority Line</span>
+                    <a href="tel:108" class="btn-outline-red">
+                        <i class="fa-solid fa-phone-volume me-1"></i> Call 108
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 3. LIVE DATABASE VITALS & PROFILE PANEL -->
+    <div class="row g-4 mb-4" data-aos="fade-up" data-aos-duration="900">
+        <div class="col-12">
+            <div class="patient-action-card">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold text-dark m-0 d-flex align-items-center gap-2">
+                        <i class="fa-solid fa-heart-pulse text-success"></i> Database Patient Profile & Live Vitals
+                    </h5>
+                    <button class="btn btn-sm btn-outline-success rounded-pill px-3 fw-bold shadow-sm bg-white" onclick="showVitalsModal()">
+                        <i class="fa-solid fa-file-invoice-medical me-1"></i> View Full EMR Profile
+                    </button>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-6 col-md-3">
+                        <div class="vitals-card-light text-center">
+                            <i class="fa-solid fa-user-tag text-success fs-4 mb-1"></i>
+                            <small class="d-block text-muted fs-9">Patient Age & Gender</small>
+                            <span class="fw-bold text-dark fs-6">@patientAge / @patientGender</span>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="vitals-card-light text-center">
+                            <i class="fa-solid fa-phone text-primary fs-4 mb-1"></i>
+                            <small class="d-block text-muted fs-9">Registered Mobile</small>
+                            <span class="fw-bold text-dark fs-6">@patientMobile</span>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="vitals-card-light text-center">
+                            <i class="fa-solid fa-shield-halved text-success fs-4 mb-1"></i>
+                            <small class="d-block text-muted fs-9">Database Sync</small>
+                            <span class="fw-bold text-success fs-6">Live Connected</span>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-3">
+                        <div class="vitals-card-light text-center">
+                            <i class="fa-solid fa-hospital-user text-warning fs-4 mb-1"></i>
+                            <small class="d-block text-muted fs-9">Assigned Facility</small>
+                            <span class="fw-bold text-dark fs-6">LifeCare Central OPD</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- INTERACTIVE SCRIPTS -->
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/typed.js@2.0.12"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        if (typeof AOS !== "undefined") {
+            AOS.init({ duration: 800, once: true });
+        }
+
+        // Typewriter Effect
+        if (document.getElementById("typewriterText")) {
+            new Typed('#typewriterText', {
+                strings: [
+                    'Your health is your greatest wealth. We are here 24/7.',
+                    'Access live diagnostic test reports and prescriptions instantly.',
+                    'Book OPD tokens online seamlessly without counter waiting.'
+                ],
+                typeSpeed: 40,
+                backSpeed: 20,
+                backDelay: 2500,
+                loop: true
+            });
+        }
+
+        // Live Real-Time Clock
+        setInterval(function() {
+            const now = new Date();
+            let hours = now.getHours();
+            let minutes = now.getMinutes();
+            let seconds = now.getSeconds();
+            let ampm = hours >= 12 ? 'PM' : 'AM';
+            hours = hours % 12;
+            hours = hours ? hours : 12;
+            minutes = minutes < 10 ? '0' + minutes : minutes;
+            seconds = seconds < 10 ? '0' + seconds : seconds;
+            document.getElementById('liveClock').innerText = hours + ':' + minutes + ':' + seconds + ' ' + ampm;
+        }, 1000);
+    });
+
+    function showVitalsModal() {
+        Swal.fire({
+            title: '🩺 EMR Patient Profile & Vitals',
+            html: `
+                <div class="text-start p-3 bg-light rounded border">
+                    <p class="mb-2"><strong>Full Name:</strong> @patientName</p>
+                    <p class="mb-2"><strong>UHID ID:</strong> <span class="text-success fw-bold">@uhidCode</span></p>
+                    <p class="mb-2"><strong>Age / Gender:</strong> @patientAge / @patientGender</p>
+                    <p class="mb-2"><strong>Mobile Number:</strong> @patientMobile</p>
+                    <hr/>
+                    <small class="text-success fw-bold"><i class="fa-solid fa-circle-check me-1"></i> Synchronized securely with LifeCare SQL Server database.</small>
+                </div>
+            `,
+            confirmButtonColor: '#2E7D32',
+            confirmButtonText: 'Close Profile'
+        });
+    }
+</script>

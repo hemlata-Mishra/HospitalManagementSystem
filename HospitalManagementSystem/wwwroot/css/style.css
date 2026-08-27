@@ -1,0 +1,474 @@
+﻿/*=============================================================================
+    LIFECARE HOSPITAL MANAGEMENT SYSTEM - MASTER HIGH-TECH STYLESHEET
+    THEME: LUXURY HEALING GREENS & LIGHT MINT CANVAS OVERLAY
+    PALETTE: #081C15, #0E2A1A, #2E7D32, #4CAF50, #B2E0B2, #F4FBF4
+=============================================================================*/
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,700&display=swap');
+
+:root {
+    /* Deep Forest & Luxury Healing Greens Palette */
+    --deep-forest-night: #081C15;
+    --forest-dark: #0E2A1A;
+    --emerald-glow: #2E7D32;
+    --brand-green: #4CAF50;
+    --mint-light: #B2E0B2;
+    --mint-soft: #E8F5E9;
+    --bg-canvas: #F4FBF4;
+    /* Supporting Neutral Shades */
+    --card-bg: #FFFFFF;
+    --text-main: #1E293B;
+    --text-muted: #475569;
+    --gold-accent: #D97706;
+    /* UI Glass & Shadows */
+    --glass-navbar: rgba(8, 28, 21, 0.92);
+    --glass-border: rgba(255, 255, 255, 0.18);
+    --card-shadow: 0 10px 30px rgba(8, 28, 21, 0.06);
+    --hover-shadow: 0 18px 40px rgba(46, 125, 50, 0.18);
+    --radius-lg: 20px;
+    --radius-md: 14px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background-color: var(--bg-canvas) !important;
+    color: var(--text-main);
+    overflow-x: hidden;
+    line-height: 1.5;
+}
+
+/*--------------------------------------------------------------
+  1. HIGH-CONTRAST TOP UTILITY BAR & NAVBAR
+--------------------------------------------------------------*/
+.top-utility-bar {
+    background-color: var(--deep-forest-night);
+    color: #FFFFFF;
+    padding: 7px 0;
+    font-size: 0.82rem;
+    border-bottom: 1px solid var(--glass-border);
+}
+
+.utility-wrapper {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.utility-left, .utility-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.utility-link {
+    color: var(--mint-light);
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+    .utility-link:hover {
+        color: #FFFFFF;
+        text-shadow: 0 0 8px rgba(255, 255, 255, 0.6);
+    }
+
+    .utility-link.emergency {
+        color: #FF5252;
+        font-weight: 800;
+    }
+
+.live-triage-pulse {
+    width: 9px;
+    height: 9px;
+    background-color: #00FF87;
+    border-radius: 50%;
+    display: inline-block;
+    box-shadow: 0 0 12px #00FF87;
+    animation: pulseLive 1.5s infinite;
+}
+
+@keyframes pulseLive {
+    0%, 100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+
+    50% {
+        transform: scale(1.4);
+        opacity: 0.5;
+    }
+}
+
+.glass-navbar {
+    background: var(--glass-navbar);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--glass-border);
+    position: sticky;
+    top: 0;
+    z-index: 1040;
+}
+
+.navbar-brand .logo-content h3 {
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: #FFFFFF;
+    margin: 0;
+    line-height: 1;
+}
+
+    .navbar-brand .logo-content h3 span {
+        color: var(--brand-green);
+    }
+
+.header-search input {
+    width: 100%;
+    padding: 7px 38px 7px 16px;
+    border-radius: 30px;
+    border: 1px solid rgba(255, 255, 255, 0.25) !important;
+    background: rgba(0, 0, 0, 0.45) !important;
+    color: #FFFFFF !important;
+    font-size: 0.82rem;
+    outline: none;
+    transition: all 0.3s ease;
+}
+
+    .header-search input::placeholder {
+        color: rgba(255, 255, 255, 0.75) !important;
+        font-style: italic;
+    }
+
+.header-search .voice-btn {
+    color: #00FF87 !important;
+    cursor: pointer;
+}
+
+/*--------------------------------------------------------------
+  2. HERO LIGHT VIEWPORT (CLEAN MINT CANVAS - NO OVERLAY IMAGE)
+--------------------------------------------------------------*/
+.hero-light-viewport {
+    background: radial-gradient(circle at 85% 20%, #E8F5E9 0%, #F4FBF4 70%);
+    color: var(--deep-forest-night);
+    position: relative;
+    padding: 60px 0 130px;
+    overflow: hidden;
+}
+
+.badge-triage-light {
+    background: rgba(46, 125, 50, 0.12);
+    border: 1.5px solid var(--emerald-glow);
+    color: var(--forest-dark);
+    padding: 6px 16px;
+    border-radius: 30px;
+    font-weight: 700;
+    font-size: 0.82rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.hero-title-dark {
+    font-size: 3.1rem;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.5px;
+    color: var(--deep-forest-night);
+    margin-top: 14px;
+}
+
+.text-highlight-green {
+    color: var(--emerald-glow);
+}
+
+.typewriter-hero-line {
+    font-style: italic;
+    font-weight: 700;
+    font-size: 1.25rem;
+    color: var(--emerald-glow);
+    margin: 14px 0;
+    min-height: 34px;
+}
+
+/* Right Side Image Frame - Absolute No Border, Multiply Blend for White Studio PNG */
+.hero-doctor-team-cutout {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    background: transparent !important;
+}
+
+    .hero-doctor-team-cutout img {
+        width: 100%;
+        max-width: 620px;
+        height: auto;
+        border: none !important;
+        outline: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        object-fit: contain;
+        transition: transform 0.4s ease;
+        mix-blend-mode: multiply; /* Blends studio white background image cleanly with #F4FBF4 */
+    }
+
+        .hero-doctor-team-cutout img:hover {
+            transform: scale(1.03);
+        }
+
+/* Dark Curved Wave Divider */
+.hero-wave-divider {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    overflow: hidden;
+    line-height: 0;
+}
+
+    .hero-wave-divider svg {
+        position: relative;
+        display: block;
+        width: calc(100% + 1.3px);
+        height: 65px;
+    }
+
+    .hero-wave-divider .shape-fill {
+        fill: var(--deep-forest-night); /* Dark Curved Wave Line */
+    }
+
+/*--------------------------------------------------------------
+  3. EXPANDED SYMPTOM TRIAGE (HORIZONTAL ARROW BELOW TEXT)
+--------------------------------------------------------------*/
+.symptom-console-wrapper {
+    background: #FFFFFF;
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    box-shadow: 0 12px 35px rgba(8, 28, 21, 0.12);
+    border: 1.5px solid #C8E6C9;
+    margin-top: -45px;
+    position: relative;
+    z-index: 20;
+}
+
+.symptom-interactive-btn {
+    background: #F4FBF4;
+    border: 1.5px solid #C8E6C9;
+    border-radius: 14px;
+    padding: 12px 10px;
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: var(--forest-dark);
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    flex-direction: column; /* Stack Arrow Below Text */
+    align-items: center; /* Center Alignment */
+    justify-content: center;
+    gap: 4px;
+    text-align: center;
+    min-height: 80px;
+}
+
+    .symptom-interactive-btn:hover, .symptom-interactive-btn.active {
+        background: var(--emerald-glow);
+        color: #FFFFFF;
+        border-color: var(--emerald-glow);
+        box-shadow: 0 8px 22px rgba(46, 125, 50, 0.35);
+        transform: translateY(-3px);
+    }
+
+    .symptom-interactive-btn .arrow-below {
+        font-size: 1.05rem;
+        line-height: 1;
+        transition: transform 0.25s ease;
+    }
+
+    .symptom-interactive-btn:hover .arrow-below {
+        transform: translateX(4px); /* Moves right on hover */
+    }
+
+/*--------------------------------------------------------------
+  4. 4-CARD INFINITE AUTO-SLIDER DOCTORS DIRECTORY
+--------------------------------------------------------------*/
+.doctor-carousel-viewport {
+    overflow: hidden;
+    position: relative;
+    width: 100%;
+}
+
+.doctor-carousel-track {
+    display: flex;
+    transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.doctor-card-wrapper {
+    flex: 0 0 25%; /* 4 Cards Row */
+    max-width: 25%;
+    padding: 0 12px;
+}
+
+@media (max-width: 992px) {
+    .doctor-card-wrapper {
+        flex: 0 0 50%;
+        max-width: 50%;
+    }
+
+    .hero-title-dark {
+        font-size: 2.3rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .doctor-card-wrapper {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+}
+
+.doctor-card-box {
+    background: #FFFFFF;
+    border-radius: var(--radius-lg);
+    border: 1.5px solid #E2EFE2;
+    box-shadow: var(--card-shadow);
+    transition: all 0.35s ease;
+    height: 100%;
+}
+
+    .doctor-card-box:hover {
+        transform: translateY(-6px);
+        border-color: var(--emerald-glow);
+        box-shadow: var(--hover-shadow);
+    }
+
+.avatar-circle-frame {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    border: 3px solid var(--brand-green);
+    object-fit: cover;
+    margin: 0 auto 12px;
+    display: block;
+}
+
+/*--------------------------------------------------------------
+  5. DEEP GREEN ABOUT SECTION & ACCORDION CARDS
+--------------------------------------------------------------*/
+.custom-accordion-card {
+    background: #FFFFFF;
+    border: 1.5px solid #C8E6C9;
+    border-radius: var(--radius-md);
+    margin-bottom: 12px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+    .custom-accordion-card:hover {
+        border-color: var(--brand-green);
+        box-shadow: var(--card-shadow);
+    }
+
+.custom-accordion-btn {
+    width: 100%;
+    text-align: left;
+    padding: 16px 20px;
+    background: transparent;
+    border: none;
+    font-weight: 700;
+    font-size: 0.98rem;
+    color: var(--deep-forest-night);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+}
+
+    .custom-accordion-btn .accordion-icon-badge {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: var(--mint-soft);
+        color: var(--emerald-glow);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 0.85rem;
+    }
+
+/*--------------------------------------------------------------
+  6. CLINICAL FACILITIES & BUTTONS
+--------------------------------------------------------------*/
+.facility-hd-card, .review-card-box, .counter-glass-card {
+    background: var(--card-bg);
+    border-radius: var(--radius-lg);
+    border: 1.5px solid #E2EFE2;
+    box-shadow: var(--card-shadow);
+    transition: all 0.35s ease;
+    height: 100%;
+}
+
+    .facility-hd-card:hover, .review-card-box:hover, .counter-glass-card:hover {
+        transform: translateY(-6px);
+        box-shadow: var(--hover-shadow);
+        border-color: var(--emerald-glow);
+    }
+
+.facility-img-frame {
+    height: 185px;
+    overflow: hidden;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+    .facility-img-frame img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+    }
+
+.facility-hd-card:hover .facility-img-frame img {
+    transform: scale(1.06);
+}
+
+.facility-body {
+    padding: 20px;
+}
+
+.btn-emerald-glow {
+    background: linear-gradient(135deg, var(--emerald-glow), var(--forest-dark));
+    color: #FFFFFF !important;
+    border: none;
+    padding: 12px 28px;
+    border-radius: 30px;
+    font-weight: 800;
+    font-size: 0.9rem;
+    box-shadow: 0 8px 25px rgba(46, 125, 50, 0.3);
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+    .btn-emerald-glow:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 30px rgba(46, 125, 50, 0.5);
+    }
+
+.enterprise-footer {
+    background: radial-gradient(circle at 50% 0%, #0E2A1A 0%, #081C15 100%);
+    color: #E2F4E2;
+    padding-top: 50px;
+    padding-bottom: 20px;
+    border-top: 3px solid var(--emerald-glow);
+}

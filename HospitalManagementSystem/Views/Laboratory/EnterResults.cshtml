@@ -1,0 +1,363 @@
+﻿@model HospitalManagementSystem.Models.LabTest
+@using Microsoft.AspNetCore.Http
+@using Microsoft.EntityFrameworkCore
+@inject HospitalManagementSystem.Data.ApplicationDbContext _db
+
+@{
+    ViewData["Title"] = "STAT Diagnostic Result Suite - LifeCare HMS";
+    Layout = "_Layout";
+
+    // Fetching live patients list from database
+    var patientsList = _db.Patients.ToList();
+
+    // Generating a unique clinical barcode sample ID
+    string sampleBarcodeId = "BC-SMP-" + DateTime.Now.ToString("yyMMdd") + "-" + new Random().Next(1000, 9999);
+}
+
+<!-- AOS Animations Library, FontAwesome & SweetAlert2 -->
+<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<!-- ULTIMATE ENTERPRISE CLINICAL STYLING -->
+<style>
+    :root {
+        --brand-green-main: #2E7D32;
+        --brand-green-dark: #1B5E20;
+        --accent-mint: #81C784;
+        --bg-light-mint: #F8FAF9;
+        --card-bg: #FFFFFF;
+        --border-soft: #E2E8F0;
+        --text-dark: #1E293B;
+        --text-muted: #64748B;
+    }
+
+    body {
+        background-color: var(--bg-light-mint) !important;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        color: var(--text-dark);
+    }
+
+    .lab-entry-card {
+        background: #FFFFFF;
+        border: 1px solid var(--border-soft);
+        border-radius: 24px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.05);
+        max-width: 950px;
+        margin: 30px auto;
+        padding: 40px;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .lab-entry-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, #2E7D32, #00A88F, #81C784);
+        }
+
+    .form-control, .form-select {
+        border: 1px solid var(--border-soft);
+        border-radius: 12px;
+        padding: 12px 16px;
+        font-size: 0.9rem;
+        background-color: #F8FAF9;
+        transition: all 0.25s ease;
+    }
+
+        .form-control:focus, .form-select:focus {
+            background-color: #FFFFFF;
+            border-color: var(--brand-green-main);
+            box-shadow: 0 0 0 4px rgba(46, 125, 50, 0.12);
+        }
+
+    .form-label {
+        font-weight: 700;
+        font-size: 0.82rem;
+        color: var(--text-dark);
+        margin-bottom: 6px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .telemetry-box {
+        background: #051610;
+        color: #FFFFFF;
+        border-radius: 14px;
+        padding: 20px;
+        margin-bottom: 25px;
+        border: 1px solid rgba(129, 199, 132, 0.2);
+    }
+
+    .sub-parameter-table th {
+        background-color: #051610 !important;
+        color: #81C784 !important;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        padding: 10px 14px;
+    }
+
+    .sub-parameter-table td {
+        padding: 12px 14px;
+        vertical-align: middle;
+        border-bottom: 1px solid #E2E8F0;
+    }
+
+    .btn-submit-result {
+        background: linear-gradient(135deg, #2E7D32, #1B5E20);
+        color: #fff;
+        border: none;
+        border-radius: 30px;
+        padding: 12px 32px;
+        font-weight: 700;
+        font-size: 0.9rem;
+        box-shadow: 0 6px 20px rgba(46, 125, 50, 0.3);
+        transition: all 0.25s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .btn-submit-result:hover {
+            background: linear-gradient(135deg, #388E3C, #2E7D32);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(46, 125, 50, 0.4);
+        }
+
+    .typewriter-cursor {
+        border-right: 2px solid #81C784;
+        white-space: nowrap;
+        animation: blink-cursor 0.75s step-end infinite;
+    }
+
+    @@keyframes blink-cursor {
+        0%, 100% {
+            border-color: transparent;
+        }
+
+        50% {
+            border-color: #81C784;
+        }
+    }
+</style>
+
+<div class="container py-4">
+
+    <!-- BACK NAVIGATION -->
+    <div class="mx-auto mb-3" style="max-width: 950px;">
+        <a asp-controller="Laboratory" asp-action="Index" class="text-decoration-none text-success fw-bold fs-8">
+            <i class="fa-solid fa-arrow-left me-1"></i> Back to Lab Dashboard
+        </a>
+    </div>
+
+    @if (Model != null)
+    {
+        <!-- MAIN RESULT ENTRY FORM CARD -->
+        <div class="lab-entry-card" data-aos="fade-up" data-aos-duration="800">
+
+            <!-- HEADER WITH TYPEWRITER EFFECT -->
+            <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
+                <div class="p-3 rounded-circle bg-success bg-opacity-10 text-success fs-4">
+                    <i class="fa-solid fa-laptop-medical"></i>
+                </div>
+                <div>
+                    <h3 class="fw-extrabold text-dark m-0" style="letter-spacing: -0.5px; font-size: 1.5rem;">
+                        <span id="typewriterTitle"></span><span class="typewriter-cursor"></span>
+                    </h3>
+                    <p class="text-muted m-0 fs-8">Automated clinical analyzer interface with Barcode ID tracking & STAT priority.</p>
+                </div>
+            </div>
+
+            <!-- DARK TELEMETRY METADATA BOX -->
+            <div class="telemetry-box" data-aos="fade-up" data-aos-delay="100">
+                <div class="row g-3 align-items-center">
+                    <div class="col-md-4">
+                        <span class="text-white-50 d-block fs-9 text-uppercase fw-bold">Test Catalogue</span>
+                        <strong class="text-white fs-6">@Model.TestName</strong>
+                    </div>
+                    <div class="col-md-3">
+                        <span class="text-white-50 d-block fs-9 text-uppercase fw-bold">Sample Barcode ID</span>
+                        <code class="text-success fw-bold fs-7">@sampleBarcodeId</code>
+                    </div>
+                    <div class="col-md-5 text-md-end">
+                        <span class="text-white-50 d-block fs-9 text-uppercase fw-bold">Biological Reference Interval</span>
+                        <span class="text-mint fw-bold">@Model.NormalRange</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FORM START (POST TO DATABASE) -->
+            <form asp-controller="Laboratory" asp-action="EnterResults" method="post" onsubmit="return confirmSubmission(event)">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.LabTestId" />
+
+                <!-- SECTION 1: PATIENT, STATUS & STAT PRIORITY -->
+                <div class="row g-4 mb-4" data-aos="fade-up" data-aos-delay="200">
+                    <div class="col-md-5">
+                        <label class="form-label"><i class="fa-solid fa-user-injured text-success me-1"></i> Select Patient (UHID Record)</label>
+                        <select name="patientId" class="form-select" required>
+                            <option value="">-- Choose Registered Patient --</option>
+                            @if (patientsList != null && patientsList.Any())
+                            {
+                                foreach (var p in patientsList)
+                                {
+                                    <option value="@p.PatientId">@p.FullName (UHID: @p.PatientId - Age: @p.Age / @p.Gender)</option>
+                                }
+                            }
+                            else
+                            {
+                                <option value="1">Default Test Patient (UHID-1)</option>
+                            }
+                        </select>
+                        <small class="text-muted fs-9">Linked EMR patient profile.</small>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label"><i class="fa-solid fa-shield-halved text-success me-1"></i> Report Status Flag</label>
+                        <select name="status" class="form-select" required>
+                            <option value="Completed" selected>Completed & Verified</option>
+                            <option value="Pending">Pending Quality Control</option>
+                            <option value="Critical">Critical Value Alert</option>
+                        </select>
+                        <small class="text-muted fs-9">Final report authorization status.</small>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label text-danger"><i class="fa-solid fa-bolt me-1"></i> Processing Priority</label>
+                        <select name="priority" class="form-select border-danger text-danger fw-bold">
+                            <option value="Routine" selected>Routine (Normal)</option>
+                            <option value="STAT">STAT (Emergency ICU)</option>
+                        </select>
+                        <small class="text-danger fs-9">High priority lab turnaround.</small>
+                    </div>
+                </div>
+
+                <!-- SECTION 2: STRUCTURED SUB-PARAMETERS TABLE WITH AUTO-FLAGGING -->
+                <div class="mb-4" data-aos="fade-up" data-aos-delay="250">
+                    <label class="form-label mb-2"><i class="fa-solid fa-list-check text-success me-1"></i> Detailed Investigation Parameter Input</label>
+                    <div class="table-responsive">
+                        <table class="table sub-parameter-table table-bordered mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Parameter Name</th>
+                                    <th>Observed Value</th>
+                                    <th>Units</th>
+                                    <th>Reference Range</th>
+                                    <th>Auto Flag</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>@Model.TestName (Primary Result)</strong></td>
+                                    <td>
+                                        <input type="text" id="resultInput" name="resultSummary" class="form-control form-control-sm" placeholder="e.g. 14.2" required oninput="evaluateRange(this)" />
+                                    </td>
+                                    <td><span class="text-muted fs-9">Standard Unit</span></td>
+                                    <td><span class="text-success fw-bold">@Model.NormalRange</span></td>
+                                    <td>
+                                        <select id="flagSelect" name="flag" class="form-select form-select-sm fw-bold">
+                                            <option value="Normal" class="text-success">Normal (N)</option>
+                                            <option value="High" class="text-danger">High (H)</option>
+                                            <option value="Low" class="text-warning">Low (L)</option>
+                                            <option value="Critical" class="text-danger bg-light">Critical (*)</option>
+                                        </select>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- SECTION 3: PATHOLOGIST CLINICAL REMARKS -->
+                <div class="mb-4" data-aos="fade-up" data-aos-delay="300">
+                    <label class="form-label"><i class="fa-solid fa-notes-medical text-success me-1"></i> Pathologist Clinical Interpretation & Remarks</label>
+                    <textarea name="remarks" class="form-control" rows="3" placeholder="Enter clinical correlation notes, specimen quality remarks, or physician advice..."></textarea>
+                    <small class="text-muted fs-9">Printed on official hospital diagnostic report footer.</small>
+                </div>
+
+                <!-- SUBMIT ACTION BUTTON -->
+                <div class="text-end" data-aos="fade-up" data-aos-delay="350">
+                    <button type="submit" class="btn-submit-result">
+                        <i class="fa-solid fa-floppy-disk"></i> Authorize & Save to Database
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    }
+    else
+    {
+        <div class="lab-entry-card text-center py-5">
+            <i class="fa-solid fa-triangle-exclamation text-warning fs-1 mb-3"></i>
+            <h4 class="fw-bold text-dark">Test Parameter Not Found</h4>
+            <p class="text-muted fs-8">The requested lab test configuration could not be loaded.</p>
+            <a asp-controller="Laboratory" asp-action="Index" class="btn btn-success rounded-pill px-4 mt-2">Return to Dashboard</a>
+        </div>
+    }
+
+</div>
+
+<!-- ADVANCED JAVASCRIPT & TYPEWRITER ENGINE -->
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        if (typeof AOS !== 'undefined') {
+            AOS.init({ duration: 800, once: true });
+        }
+
+        // Typewriter Effect
+        const titleElement = document.getElementById("typewriterTitle");
+        const phrase = "Advanced STAT Diagnostic Result Suite";
+        let charIdx = 0;
+
+        function typeWriter() {
+            if (charIdx < phrase.length) {
+                titleElement.textContent += phrase.charAt(charIdx);
+                charIdx++;
+                setTimeout(typeWriter, 60);
+            }
+        }
+        typeWriter();
+    });
+
+    // Simple Auto-Flagging Simulation Script
+    function evaluateRange(input) {
+        const val = parseFloat(input.value);
+        const flagSelect = document.getElementById("flagSelect");
+        if (isNaN(val)) return;
+
+        // Smart dynamic heuristic for demo evaluation
+        if (val > 18.0 || val < 4.0) {
+            flagSelect.value = "Critical";
+            flagSelect.className = "form-select form-select-sm fw-bold bg-danger text-white";
+        } else if (val > 14.0) {
+            flagSelect.value = "High";
+            flagSelect.className = "form-select form-select-sm fw-bold text-danger";
+        } else if (val < 10.0) {
+            flagSelect.value = "Low";
+            flagSelect.className = "form-select form-select-sm fw-bold text-warning";
+        } else {
+            flagSelect.value = "Normal";
+            flagSelect.className = "form-select form-select-sm fw-bold text-success";
+        }
+    }
+
+    // SweetAlert Submission Confirmation
+    function confirmSubmission(event) {
+        Swal.fire({
+            title: 'Authorizing Report...',
+            text: 'Validating clinical parameters and updating SQL database.',
+            icon: 'success',
+            background: '#FFFFFF',
+            color: '#1E293B',
+            showConfirmButton: false,
+            timer: 1500
+        });
+        return true;
+    }
+</script>

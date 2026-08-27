@@ -1,0 +1,383 @@
+﻿@model HospitalManagementSystem.Models.ViewModels.LoginViewModel
+
+@{
+    ViewData["Title"] = "Sign In - LifeCare HMS";
+    Layout = "_Layout";
+}
+
+<!-- AOS Library for Animations -->
+<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+<!-- FontAwesome Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<style>
+    /* =============================================================================
+                LIFECARE LOGIN PORTAL - LUXURY HEALING GREEN THEME (SEAMLESS BLEND)
+            ============================================================================= */
+    :root {
+        --deep-forest-night: #051610;
+        --forest-dark: #0A2417;
+        --emerald-glow: #1B5E20;
+        --brand-green: #2E7D32;
+        --accent-mint: #81C784;
+        --mint-light: #C8E6C9;
+        --bg-canvas: #F4FBF4;
+        --card-bg: #FFFFFF;
+        --text-main: #1E293B;
+        --text-muted: #64748B;
+        --card-shadow: 0 20px 40px rgba(5, 22, 16, 0.12);
+        --radius-lg: 28px;
+        --radius-md: 14px;
+    }
+
+    body {
+        background-color: var(--bg-canvas) !important;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        color: var(--text-main);
+    }
+
+    .login-main-wrapper {
+        min-height: 85vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 15px;
+    }
+
+    .login-container-card {
+        background: var(--card-bg);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--card-shadow);
+        border: 1px solid rgba(200, 230, 201, 0.6);
+        overflow: hidden;
+        width: 100%;
+        max-width: 1050px;
+    }
+
+    /* Left Banner Side with Seamless Blended Image */
+    .login-left-banner {
+        background: linear-gradient(145deg, var(--deep-forest-night), var(--forest-dark));
+        color: #FFFFFF;
+        padding: 50px 40px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .login-left-banner::before {
+            content: '';
+            position: absolute;
+            width: 350px;
+            height: 350px;
+            background: radial-gradient(circle, rgba(46, 125, 50, 0.25) 0%, transparent 70%);
+            top: -100px;
+            left: -100px;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+    .banner-title {
+        font-size: 2.2rem;
+        font-weight: 800;
+        line-height: 1.2;
+        color: #FFFFFF;
+        letter-spacing: -0.5px;
+    }
+
+        .banner-title span {
+            color: var(--accent-mint);
+        }
+
+    /* Seamless Image Styling */
+    .banner-image-box {
+        text-align: center;
+        margin: 30px 0;
+        position: relative;
+    }
+
+        .banner-image-box img {
+            width: 100%;
+            max-width: 320px;
+            height: auto;
+            border-radius: 20px;
+            mix-blend-mode: luminosity;
+            opacity: 0.85;
+            mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 70%, rgba(0,0,0,0) 100%);
+            -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 70%, rgba(0,0,0,0) 100%);
+            transition: all 0.5s ease;
+        }
+
+            .banner-image-box img:hover {
+                opacity: 1;
+                mix-blend-mode: normal;
+                transform: scale(1.02);
+            }
+
+    /* Right Form Side */
+    .login-right-form {
+        padding: 50px;
+        background: #FFFFFF;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .form-heading h3 {
+        font-weight: 800;
+        color: var(--deep-forest-night);
+        font-size: 1.75rem;
+        letter-spacing: -0.5px;
+    }
+
+    .form-heading p {
+        color: var(--text-muted);
+        font-size: 0.92rem;
+        margin-top: 5px;
+    }
+
+    /* Enhanced Inputs & Icons */
+    .input-group-custom {
+        position: relative;
+        margin-bottom: 22px;
+    }
+
+        .input-group-custom .input-icon {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--brand-green);
+            font-size: 1.05rem;
+            z-index: 10;
+            transition: color 0.3s ease;
+        }
+
+        .input-group-custom .form-control,
+        .input-group-custom .form-select {
+            width: 100%;
+            padding: 14px 16px 14px 50px;
+            background: #F9FBF9;
+            border: 1.5px solid #D8EAD8;
+            border-radius: var(--radius-md);
+            font-size: 0.95rem;
+            color: var(--text-main);
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+            .input-group-custom .form-control:focus,
+            .input-group-custom .form-select:focus {
+                background: #FFFFFF;
+                border-color: var(--brand-green);
+                box-shadow: 0 0 0 4px rgba(46, 125, 50, 0.12);
+                outline: none;
+            }
+
+    .form-label-custom {
+        font-weight: 700;
+        font-size: 0.85rem;
+        color: var(--forest-dark);
+        margin-bottom: 8px;
+        display: block;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    /* Modern Action Button */
+    .btn-login-action {
+        background: linear-gradient(135deg, var(--brand-green), var(--deep-forest-night));
+        color: #FFFFFF;
+        border: none;
+        width: 100%;
+        padding: 14px;
+        border-radius: var(--radius-md);
+        font-weight: 700;
+        font-size: 1rem;
+        box-shadow: 0 10px 20px rgba(46, 125, 50, 0.25);
+        transition: all 0.3s ease;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 10px;
+    }
+
+        .btn-login-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 26px rgba(46, 125, 50, 0.35);
+            color: #FFFFFF;
+        }
+
+    .register-redirect-text {
+        text-align: center;
+        margin-top: 22px;
+        font-size: 0.9rem;
+        color: var(--text-muted);
+    }
+
+        .register-redirect-text a {
+            color: var(--brand-green);
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+            .register-redirect-text a:hover {
+                text-decoration: underline;
+            }
+
+    .form-select option {
+        padding: 10px;
+        font-weight: 500;
+    }
+</style>
+
+<div class="login-main-wrapper container">
+    <div class="login-container-card row g-0" data-aos="zoom-in" data-aos-duration="800">
+
+        <!-- Left Side: Dark Green Branding Banner with Blended Image -->
+        <div class="col-lg-5 login-left-banner">
+            <div>
+                <div class="mb-4" style="background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(129, 199, 132, 0.3); color: var(--accent-mint); padding: 6px 16px; border-radius: 30px; font-size: 0.78rem; display:inline-block; font-weight: 600; letter-spacing: 0.5px;">
+                    <i class="fa-solid fa-hospital-user me-1"></i> LifeCare Unified Access
+                </div>
+                <h2 class="banner-title">Welcome Back To <span>LifeCare</span>.</h2>
+                <p style="color: var(--mint-light); font-size: 0.95rem; margin-top: 12px; line-height: 1.5;">Secure centralized portal for Patients, Expert Doctors, and Hospital Administration.</p>
+            </div>
+
+            <!-- Blended Image Container -->
+            <div class="banner-image-box">
+                <img src="https://images.unsplash.com/photo-1532938911079-1b06ac7ceec7?auto=format&fit=crop&w=600&q=80" alt="Hospital Login Visual">
+            </div>
+
+            <div class="text-center" style="font-size: 0.82rem; color: var(--mint-light); opacity: 0.8;">
+                <i class="fa-solid fa-shield-halved text-success me-1"></i> End-to-End Encrypted HIPAA Compliant Portal
+            </div>
+        </div>
+
+        <!-- Right Side: Login Form -->
+        <div class="col-lg-7 login-right-form">
+            <div class="form-heading mb-4">
+                <h3>Sign In to Portal</h3>
+                <p>Select your authorized role and input your credentials to enter workspace.</p>
+            </div>
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="alert alert-danger py-2 px-3 mb-4" style="font-size: 0.88rem; border-radius: 10px; border-left: 4px solid #dc3545;">
+                    <i class="fa-solid fa-triangle-exclamation me-1"></i> Invalid credentials or unauthorized role combination. Please check and try again.
+                </div>
+            }
+
+            <form asp-controller="Account" asp-action="SignIn" method="post" autocomplete="off">
+                @Html.AntiForgeryToken()
+
+                <!-- Role Selection Dropdown (Only ViewData used - Dynamic Exception Proof) -->
+                <div class="mb-3">
+                    <label class="form-label-custom">Select Role</label>
+                    <div class="input-group-custom">
+                        <i class="fa-solid fa-user-shield input-icon"></i>
+                        <select asp-for="RoleId" class="form-select" required>
+                            <option value="">-- Choose Access Role --</option>
+                            @{
+                                var rolesList = ViewData["Roles"] as IEnumerable<HospitalManagementSystem.Models.Role>;
+
+                                if (rolesList != null && rolesList.Any())
+                                {
+                                    foreach (var role in rolesList)
+                                    {
+                                        <option value="@role.RoleId">@role.RoleName</option>
+                                    }
+                                }
+                                else
+                                {
+                                    <option value="1">Admin</option>
+                                    <option value="2">Doctor</option>
+                                    <option value="3">Receptionist</option>
+                                    <option value="4">Pharmacist</option>
+                                    <option value="5">Lab Technician</option>
+                                    <option value="6">Nurse</option>
+                                    <option value="7">Patient</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                    <span asp-validation-for="RoleId" class="text-danger" style="font-size: 0.75rem;"></span>
+                </div>
+
+                <!-- Username -->
+                <div class="mb-3">
+                    <label class="form-label-custom">Username</label>
+                    <div class="input-group-custom">
+                        <i class="fa-solid fa-user input-icon"></i>
+                        <input asp-for="Username" class="form-control" placeholder="Enter your registered username" autocomplete="off" required />
+                    </div>
+                    <span asp-validation-for="Username" class="text-danger" style="font-size: 0.75rem;"></span>
+                </div>
+
+                <!-- Password with Eye Toggle -->
+                <div class="mb-4">
+                    <label class="form-label-custom">Password</label>
+                    <div class="input-group-custom">
+                        <i class="fa-solid fa-lock input-icon"></i>
+                        <input asp-for="Password" type="password" class="form-control" id="loginPasswordField" placeholder="••••••••" style="padding-right: 45px;" autocomplete="new-password" required />
+                        <i class="fa-solid fa-eye" id="toggleLoginPassword" style="position: absolute; right: 18px; top: 50%; transform: translateY(-50%); cursor: pointer; color: var(--text-muted); z-index: 15; font-size: 1rem;"></i>
+                    </div>
+                    <span asp-validation-for="Password" class="text-danger" style="font-size: 0.75rem;"></span>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="btn-login-action">
+                    <i class="fa-solid fa-right-to-bracket"></i> Secure Access Login
+                </button>
+
+                <div class="register-redirect-text">
+                    New patient looking for care? <a asp-controller="Account" asp-action="Register">Create an account here</a>
+                </div>
+            </form>
+        </div>
+
+    </div>
+</div>
+
+<!-- AOS Script Integration & Eye Toggle Script -->
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        if (typeof AOS !== 'undefined') {
+            AOS.init();
+        }
+
+        const togglePassword = document.querySelector("#toggleLoginPassword");
+        const passwordField = document.querySelector("#loginPasswordField");
+
+        if (togglePassword && passwordField) {
+            togglePassword.addEventListener("click", function () {
+                const type = passwordField.getAttribute("type") === "password" ? "text" : "password";
+                passwordField.setAttribute("type", type);
+
+                this.classList.toggle("fa-eye");
+                this.classList.toggle("fa-eye-slash");
+            });
+        }
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+                <text>
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Registration Successful!',
+                        text: '@TempData["SuccessMessage"]',
+                        confirmButtonColor: '#2E7D32',
+                        background: '#F4FBF4'
+                    });
+                }
+                </text>
+        }
+    });
+</script>

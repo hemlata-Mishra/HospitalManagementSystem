@@ -1,0 +1,357 @@
+﻿@model IEnumerable<HospitalManagementSystem.Models.Bed>
+
+@{
+    ViewData["Title"] = "IPD Inpatient Care Chart & Clinical Monitoring - LifeCare HMS";
+    Layout = "_Layout";
+}
+
+<!-- FontAwesome & Google Fonts -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+
+<style>
+    :root {
+        --brand-green: #2E7D32;
+        --brand-dark: #1B5E20;
+        --accent-mint: #E8F5E9;
+        --bg-canvas: #F8FAF9;
+        --card-bg: #FFFFFF;
+        --text-main: #1E293B;
+        --text-muted: #64748B;
+        --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+        --radius-lg: 20px;
+        --radius-md: 14px;
+    }
+
+    body {
+        background-color: var(--bg-canvas) !important;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        color: var(--text-main);
+    }
+
+    .care-header-clean {
+        background: #FFFFFF;
+        border-radius: var(--radius-lg);
+        padding: 30px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+        border: 1px solid #E2E8F0;
+        margin-bottom: 30px;
+    }
+
+    .stat-pill {
+        background: var(--accent-mint);
+        border: 1px solid #C8E6C9;
+        padding: 10px 20px;
+        border-radius: 12px;
+        text-align: center;
+        min-width: 100px;
+    }
+
+    .care-card {
+        background: var(--card-bg);
+        border-radius: var(--radius-md);
+        border: 1px solid #E2E8F0;
+        box-shadow: var(--card-shadow);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        overflow: hidden;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+        .care-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 40px rgba(46, 125, 50, 0.12);
+            border-color: var(--brand-green);
+        }
+
+    .prescription-box {
+        background: #F8FAF9;
+        border: 1px dashed #CBD5E1;
+        border-radius: 10px;
+        padding: 12px;
+        font-size: 0.82rem;
+        margin-top: 12px;
+    }
+
+    .pulse-animation {
+        animation: pulse-ring 2s infinite;
+    }
+
+    @@keyframes pulse-ring {
+        0% {
+            transform: scale(0.95);
+            box-shadow: 0 0 0 0 rgba(255, 82, 82, 0.7);
+        }
+
+        70% {
+            transform: scale(1);
+            box-shadow: 0 0 0 10px rgba(255, 82, 82, 0);
+        }
+
+        100% {
+            transform: scale(0.95);
+            box-shadow: 0 0 0 0 rgba(255, 82, 82, 0);
+        }
+    }
+</style>
+
+<div class="container py-4">
+    <!-- Header Section -->
+    <div class="care-header-clean d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-4" data-aos="fade-down" data-aos-duration="700">
+        <div>
+            <div class="mb-2" style="background: var(--accent-mint); color: var(--brand-green); padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; display:inline-block; font-weight: 700; border: 1px solid #C8E6C9;">
+                <i class="fa-solid fa-clipboard-user me-1"></i> Enterprise Inpatient EMR & Clinical Sheet
+            </div>
+            <h2 class="fw-extrabold text-dark mb-1" style="font-size: 1.8rem;">
+                IPD Care Chart & <span id="typedTitle" class="text-success"></span>
+            </h2>
+            <p class="text-muted mb-0 fs-8">Real-time monitoring of admitted patients, live doctor prescriptions, and clinical observation records.</p>
+        </div>
+
+        <!-- Telemetry Counter Pills -->
+        <div class="d-flex align-items-center gap-3 flex-wrap">
+            <div class="stat-pill">
+                <small class="text-muted d-block fs-9 text-uppercase fw-bold">Active IPD</small>
+                <h4 class="fw-bold text-success mb-0">@(Model != null ? Model.Count() : 0)</h4>
+            </div>
+            <div class="stat-pill" style="background: #FFEBEE; border-color: #FFCDD2;">
+                <small class="text-danger d-block fs-9 text-uppercase fw-bold">Critical Watch</small>
+                <h4 class="fw-bold text-danger mb-0">@(Model != null ? Model.Count(b => b.WardType == "ICU") : 0)</h4>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search & Filter Toolbar -->
+    <div class="row g-3 align-items-center mb-4" data-aos="fade-up" data-aos-duration="800">
+        <div class="col-md-6">
+            <div class="input-group shadow-sm bg-white rounded-pill overflow-hidden border border-secondary-subtle">
+                <span class="input-group-text bg-white border-0 text-success ps-3"><i class="fa-solid fa-magnifying-glass"></i></span>
+                <input type="text" id="careSearchInput" class="form-control border-0 py-2.5 fs-8 shadow-none" placeholder="Search by Patient Name, UHID, or Bed #..." onkeyup="filterCareCharts()" />
+            </div>
+        </div>
+        <div class="col-md-6 text-md-end">
+            <div class="btn-group flex-wrap gap-1 shadow-sm rounded-pill bg-white p-1 border border-secondary-subtle" role="group">
+                <button type="button" class="btn btn-sm btn-success fw-bold rounded-pill px-3 active-filter" onclick="setCareFilter('All', this)">All Wards</button>
+                <button type="button" class="btn btn-sm btn-outline-success fw-bold rounded-pill px-3 text-dark border-0" onclick="setCareFilter('ICU', this)">ICU</button>
+                <button type="button" class="btn btn-sm btn-outline-success fw-bold rounded-pill px-3 text-dark border-0" onclick="setCareFilter('General', this)">General</button>
+                <button type="button" class="btn btn-sm btn-outline-success fw-bold rounded-pill px-3 text-dark border-0" onclick="setCareFilter('Deluxe', this)">Deluxe</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Patient Care Grid -->
+    <div class="row g-4" id="careGridContainer">
+        @if (Model != null && Model.Any())
+        {
+            int delay = 100;
+            foreach (var bed in Model)
+            {
+                bool isIcu = bed.WardType.Equals("ICU", StringComparison.OrdinalIgnoreCase);
+                string badgeBg = isIcu ? "background: #FFEBEE; color: #C62828; border: 1px solid #FFCDD2;" : "background: #E8F5E9; color: #2E7D32; border: 1px solid #C8E6C9;";
+                string patientName = bed.Patient != null ? bed.Patient.FullName : "Assigned Patient";
+                string patientMobile = bed.Patient != null ? bed.Patient.Mobile : "N/A";
+                string patientUhid = bed.Patient != null ? bed.Patient.UHID : "UHID-PENDING";
+                int patientId = bed.Patient != null ? bed.Patient.PatientId : 0;
+
+                // Find latest prescription for this specific patient from ViewBag
+                var patientPrescriptions = ViewBag.PatientPrescriptions as IEnumerable<HospitalManagementSystem.Models.Prescription>;
+                var latestRx = patientPrescriptions?.FirstOrDefault(p => p.PatientId == patientId);
+
+                <div class="col-md-6 col-xl-4 care-item-card" data-ward="@bed.WardType" data-text="@bed.BedNumber @patientName @patientUhid @bed.WardType" data-aos="fade-up" data-aos-duration="850" data-aos-delay="@delay">
+                    <div class="care-card">
+                        <!-- Top Card Header -->
+                        <div class="p-3.5 border-bottom bg-light bg-opacity-50 d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="badge fw-bold fs-9 px-2.5 py-1 rounded-pill" style="@badgeBg">
+                                    <i class="fa-solid @(isIcu ? "fa-triangle-exclamation pulse-animation" : "fa-bed-pulse") me-1"></i> Bed # @bed.BedNumber (@bed.WardType)
+                                </span>
+                            </div>
+                            <span class="text-muted fs-9 fw-semibold"><i class="fa-regular fa-calendar-days me-1"></i>Active Stay</span>
+                        </div>
+
+                        <!-- Card Body Content -->
+                        <div class="p-3.5 flex-grow-1 d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="d-flex align-items-center gap-3 mb-3">
+                                    <div class="bg-success bg-opacity-10 text-success fw-bold rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px; font-size: 1.2rem;">
+                                        @patientName.Substring(0, 1).ToUpper()
+                                    </div>
+                                    <div>
+                                        <h5 class="fw-bold text-dark mb-0">@patientName</h5>
+                                        <span class="text-muted fs-9">UHID: <strong class="text-success">@patientUhid</strong></span>
+                                    </div>
+                                </div>
+
+                                <div class="bg-white p-3 rounded-3 border mb-3 fs-9">
+                                    <div class="d-flex justify-content-between mb-1.5 text-muted">
+                                        <span>Contact Mobile:</span>
+                                        <strong class="text-dark">@patientMobile</strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between mb-1.5 text-muted">
+                                        <span>Daily Tariff Rate:</span>
+                                        <strong class="text-success">₹@bed.PricePerDay.ToString("0.00")</strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between text-muted">
+                                        <span>Clinical Status:</span>
+                                        <strong class="text-@(isIcu ? "danger" : "success")">@(isIcu ? "Critical Monitored" : "Stable & Recovering")</strong>
+                                    </div>
+                                </div>
+
+                                <!-- Live Doctor Prescription Box for Nurse -->
+                                <div class="prescription-box mb-3">
+                                    <div class="d-flex align-items-center justify-content-between mb-1">
+                                        <span class="fw-bold text-success fs-9"><i class="fa-solid fa-file-prescription me-1"></i> Active Doctor Prescription</span>
+                                        @if (latestRx != null)
+                                        {
+                                            <span class="text-muted" style="font-size: 0.7rem;">@latestRx.DatePrescribed.ToString("dd MMM, hh:mm tt")</span>
+                                        }
+                                    </div>
+                                    @if (latestRx != null)
+                                    {
+                                        <p class="mb-1 text-dark fs-9"><strong>Diagnosis:</strong> @latestRx.Diagnosis</p>
+                                        <p class="mb-1 text-dark fs-9"><strong>Medicines:</strong> <span class="text-success fw-bold">@latestRx.MedicinesList</span></p>
+                                        <p class="mb-0 text-muted fs-9"><strong>Instructions:</strong> @latestRx.Instructions</p>
+                                    }
+                                    else
+                                    {
+                                        <p class="text-muted fs-9 mb-0 fst-italic">No active prescription assigned yet by doctor.</p>
+                                    }
+                                </div>
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="d-flex gap-2">
+                                <a asp-controller="Nursing" asp-action="RecordVitals" class="btn btn-outline-success btn-sm w-50 fw-bold fs-9 py-2 rounded-3">
+                                    <i class="fa-solid fa-heart-pulse me-1"></i> Vitals Log
+                                </a>
+                                <button type="button" class="btn btn-success btn-sm w-50 fw-bold fs-9 py-2 rounded-3 shadow-none" style="background: var(--brand-green); border: none;" onclick="openPatientHistoryModal(@bed.BedId, '@patientName', '@patientUhid', '@bed.BedNumber')">
+                                    <i class="fa-solid fa-notes-medical me-1"></i> Care Notes
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                delay += 40;
+            }
+        }
+        else
+        {
+            <div class="col-12 text-center py-5 bg-white rounded-4 shadow-sm border" data-aos="fade-in">
+                <div class="fs-1 text-muted mb-2"><i class="fa-solid fa-bed text-success opacity-50"></i></div>
+                <h4 class="fw-bold text-dark">No Active IPD Admissions Found</h4>
+                <p class="text-muted fs-7 mb-0">Currently no patients are admitted in the wards. Admitted patient care charts will appear here automatically.</p>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- AOS, Typewriter & SweetAlert JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdn.jsdelivr.net/npm/typed.js@2.0.12"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        AOS.init({ once: true, offset: 50 });
+
+        // Initialize Typed.js Header Effect
+        new Typed('#typedTitle', {
+            strings: ['Progress Monitoring', 'Inpatient Supervision', 'Clinical Records'],
+            typeSpeed: 60,
+            backSpeed: 40,
+            loop: true
+        });
+    });
+
+    let currentWardFilter = 'All';
+
+    function setCareFilter(ward, btnElement) {
+        currentWardFilter = ward;
+        document.querySelectorAll('.btn-group .btn').forEach(btn => {
+            btn.classList.remove('btn-success', 'text-white', 'active-filter');
+            btn.classList.add('btn-outline-success', 'text-dark');
+        });
+        btnElement.classList.remove('btn-outline-success', 'text-dark');
+        btnElement.classList.add('btn-success', 'text-white', 'active-filter');
+        filterCareCharts();
+    }
+
+    function filterCareCharts() {
+        const searchText = document.getElementById('careSearchInput').value.toLowerCase();
+        const cards = document.querySelectorAll('.care-item-card');
+
+        cards.forEach(card => {
+            const wardType = card.getAttribute('data-ward');
+            const cardText = card.getAttribute('data-text').toLowerCase();
+
+            const matchesWard = (currentWardFilter === 'All' || wardType.toLowerCase() === currentWardFilter.toLowerCase());
+            const matchesSearch = cardText.includes(searchText);
+
+            card.style.display = (matchesWard && matchesSearch) ? 'block' : 'none';
+        });
+    }
+
+    function openPatientHistoryModal(bedId, name, uhid, bedNo) {
+        Swal.fire({
+            title: `<span class="text-success fw-bold"><i class="fa-solid fa-clipboard-user me-2"></i>Care Notes: ${name}</span>`,
+            html: `
+                <div class="text-start fs-8">
+                    <p class="mb-2"><strong>UHID:</strong> <span class="text-muted">${uhid}</span> | <strong>Bed #:</strong> <span class="text-muted">${bedNo}</span></p>
+                    <hr class="my-2">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold text-dark">Add Nursing / Doctor Observation Note:</label>
+                        <textarea id="clinicalNoteText" class="form-control fs-8" rows="3" placeholder="Enter medication updates, IV drip status, or patient response..."></textarea>
+                    </div>
+                </div>
+            `,
+            showCancelButton: true,
+            confirmButtonText: 'Save to Database',
+            confirmButtonColor: '#2E7D32',
+            cancelButtonColor: '#6c757d',
+            background: '#F8FAF9',
+            preConfirm: () => {
+                const note = document.getElementById('clinicalNoteText').value;
+                if (!note) {
+                    Swal.showValidationMessage('Please enter a clinical note before saving.');
+                }
+                return note;
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const noteContent = result.value;
+
+                $.ajax({
+                    url: '/Nursing/SaveIPDNote',
+                    type: 'POST',
+                    data: {
+                        bedId: bedId,
+                        patientUhid: uhid,
+                        patientName: name,
+                        noteContent: noteContent
+                    },
+                    success: function (response) {
+                        if (response.success) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Saved Successfully!',
+                                text: response.message,
+                                timer: 2000,
+                                showConfirmButton: false,
+                                background: '#F8FAF9'
+                            });
+                        } else {
+                            Swal.fire('Error', response.message, 'error');
+                        }
+                    },
+                    error: function () {
+                        Swal.fire('Error', 'Failed to connect to server.', 'error');
+                    }
+                });
+            }
+        });
+    }
+</script>

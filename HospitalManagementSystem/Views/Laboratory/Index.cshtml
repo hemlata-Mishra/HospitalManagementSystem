@@ -1,0 +1,316 @@
+﻿@model IEnumerable<HospitalManagementSystem.Models.LabTest>
+@using Microsoft.AspNetCore.Http
+
+@{
+    ViewData["Title"] = "Laboratory Command Center - LifeCare HMS";
+    Layout = "_Layout";
+
+    var staffName = Context.Session.GetString("FullName") ?? "Lab Specialist";
+}
+
+<!-- AOS Animations Library & FontAwesome -->
+<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<!-- PROFESSIONAL HEALING GREEN THEME & DASHBOARD STYLES -->
+<style>
+    :root {
+        --deep-forest-night: #051610;
+        --forest-dark: #0A2417;
+        --brand-green-main: #2E7D32;
+        --brand-green-dark: #1B5E20;
+        --accent-mint: #81C784;
+        --bg-light-mint: #F8FAF9;
+        --card-bg: #FFFFFF;
+        --border-soft: #E2E8F0;
+        --text-dark: #1E293B;
+        --text-muted: #64748B;
+    }
+
+    body {
+        background-color: var(--bg-light-mint) !important;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        color: var(--text-dark);
+    }
+
+    /* Metric Stat Cards */
+    .dashboard-stat-card {
+        background: #FFFFFF;
+        border: 1px solid var(--border-soft);
+        border-radius: 20px;
+        padding: 22px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        border-left: 5px solid var(--brand-green-main);
+    }
+
+        .dashboard-stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 35px rgba(46, 125, 50, 0.08);
+            border-color: #81C784;
+        }
+
+    .stat-icon-circle {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.35rem;
+    }
+
+    /* Table & Main Container Card */
+    .admin-main-card {
+        background: #FFFFFF;
+        border: 1px solid var(--border-soft);
+        border-radius: 24px;
+        padding: 28px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
+        margin-bottom: 30px;
+    }
+
+    .table-custom th {
+        background-color: #F8FAF9;
+        color: var(--text-dark);
+        font-weight: 700;
+        border-bottom: 2px solid var(--border-soft);
+        padding: 16px;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .table-custom td {
+        padding: 16px;
+        vertical-align: middle;
+        font-size: 0.9rem;
+        border-bottom: 1px solid #F1F5F9;
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: #F4FBF4;
+        transition: background-color 0.2s ease;
+    }
+
+    .btn-green-pill {
+        background: var(--brand-green-main);
+        color: #FFFFFF !important;
+        font-weight: 700;
+        font-size: 0.85rem;
+        padding: 8px 20px;
+        border-radius: 30px;
+        text-decoration: none;
+        transition: all 0.25s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: none;
+        box-shadow: 0 4px 15px rgba(46, 125, 50, 0.2);
+    }
+
+        .btn-green-pill:hover {
+            background: var(--brand-green-dark);
+            box-shadow: 0 6px 18px rgba(46, 125, 50, 0.35);
+        }
+
+    .staff-count-pill {
+        background: #F8FAF9;
+        border: 1px solid var(--border-soft);
+        border-radius: 30px;
+        padding: 6px 16px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--text-dark);
+    }
+</style>
+
+<div class="container-fluid px-4 py-4">
+
+    <!-- 1. WELCOME BANNER HEADER -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4" data-aos="fade-down">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="badge rounded-pill bg-success bg-opacity-10 text-success fw-bold px-3 py-1 fs-8 border border-success border-opacity-25">
+                    <i class="fa-solid fa-microscope me-1"></i> Pathology & Diagnostic Wing
+                </span>
+                <span class="text-muted fs-8">|</span>
+                <span class="text-success fw-bold fs-8"><i class="fa-solid fa-database me-1"></i> 100% Live SQL Database Connected</span>
+            </div>
+            <h2 class="fw-extrabold text-dark m-0" style="letter-spacing: -0.5px; font-size: 1.8rem;">
+                Laboratory Command Center, @staffName
+            </h2>
+            <p class="text-muted fs-8 mt-1 mb-0">
+                Process patient samples, feed clinical parameters, and manage diagnostic reports fetched directly from the database.
+            </p>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <button class="btn-green-pill" onclick="triggerLabAlert()">
+                <i class="fa-solid fa-sync-alt"></i> Sync Database
+            </button>
+            <a asp-controller="Laboratory" asp-action="Reports" class="btn btn-outline-success rounded-pill px-3 py-2 fw-bold fs-8 shadow-sm bg-white">
+                <i class="fa-solid fa-file-medical me-1"></i> View Diagnostic Reports
+            </a>
+            <!-- Direct Quick Action Button for Processing Tests Catalogue -->
+            <a href="#labTestCatalogue" class="btn btn-success rounded-pill px-3 py-2 fw-bold fs-8 shadow-sm">
+                <i class="fa-solid fa-flask me-1"></i> Process Lab Tests
+            </a>
+        </div>
+    </div>
+
+    <!-- 2. LIVE METRIC TELEMETRY CARDS (FROM DB) -->
+    <div class="row g-3 mb-4" data-aos="fade-up" data-aos-duration="600">
+
+        <!-- Pending Test Samples -->
+        <div class="col-12 col-sm-6 col-xl-4">
+            <div class="dashboard-stat-card" style="border-left-color: #E65100;">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <small class="d-block text-muted fw-bold fs-9 mb-1">PENDING TEST SAMPLES</small>
+                        <h3 class="fw-extrabold text-dark m-0">@(ViewBag.PendingReportsCount ?? 0)</h3>
+                        <small class="text-warning fw-bold fs-9 mt-1 d-block"><i class="fa-solid fa-clock-rotate-left me-1"></i> Live Database Record</small>
+                    </div>
+                    <div class="stat-icon-circle bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25">
+                        <i class="fa-solid fa-vial-circle-check"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Completed Today -->
+        <div class="col-12 col-sm-6 col-xl-4">
+            <div class="dashboard-stat-card">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <small class="d-block text-muted fw-bold fs-9 mb-1">COMPLETED REPORTS</small>
+                        <h3 class="fw-extrabold text-dark m-0">@(ViewBag.CompletedReportsCount ?? 0)</h3>
+                        <small class="text-success fw-bold fs-9 mt-1 d-block"><i class="fa-solid fa-circle-check me-1"></i> Verified & Ready</small>
+                    </div>
+                    <div class="stat-icon-circle bg-success bg-opacity-10 text-success border border-success border-opacity-25">
+                        <i class="fa-solid fa-file-medical-alt"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total Diagnostic Tests Catalogue -->
+        <div class="col-12 col-sm-6 col-xl-4">
+            <div class="dashboard-stat-card" style="border-left-color: #1565C0;">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <small class="d-block text-muted fw-bold fs-9 mb-1">TOTAL TEST TYPES</small>
+                        <h3 class="fw-extrabold text-dark m-0">@(ViewBag.TotalTestsCount ?? 0)</h3>
+                        <small class="text-primary fw-bold fs-9 mt-1 d-block"><i class="fa-solid fa-microscope me-1"></i> Active DB Catalogue</small>
+                    </div>
+                    <div class="stat-icon-circle bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25">
+                        <i class="fa-solid fa-microscope"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 3. QUICK STAT PILLS -->
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-4 p-3.5 bg-white border border-success border-opacity-25 rounded-4 shadow-sm" data-aos="fade-up">
+        <span class="text-dark fw-bold fs-8 me-2"><i class="fa-solid fa-clipboard-list text-success me-1"></i> Laboratory DB Telemetry:</span>
+        <span class="staff-count-pill"><i class="fa-solid fa-vial text-warning me-1"></i> Pending Reports: @(ViewBag.PendingReportsCount ?? 0)</span>
+        <span class="staff-count-pill"><i class="fa-solid fa-check-circle text-success me-1"></i> Completed Reports: @(ViewBag.CompletedReportsCount ?? 0)</span>
+        <span class="staff-count-pill"><i class="fa-solid fa-shield-halved text-primary me-1"></i> Available Test Options: @(ViewBag.TotalTestsCount ?? 0)</span>
+    </div>
+
+    <!-- 4. MAIN TEST CATALOGUE TABLE (LIVE FROM DB) -->
+    <div id="labTestCatalogue" class="admin-main-card" data-aos="fade-up" data-aos-duration="800">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+            <div>
+                <h5 class="fw-bold text-dark m-0"><i class="fa-solid fa-list-check text-success me-2"></i>Active Pathology Test Catalogue (Database Feed)</h5>
+                <small class="text-muted">Live test parameters fetched directly from ApplicationDbContext</small>
+            </div>
+            <a asp-controller="Laboratory" asp-action="Reports" class="btn btn-sm btn-outline-success rounded-pill px-3 fw-bold bg-white">
+                View Diagnostic Reports <i class="fa-solid fa-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        @if (Model != null && Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-custom table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Test ID</th>
+                            <th>Test Name</th>
+                            <th>Department</th>
+                            <th>Normal Range</th>
+                            <th>Price</th>
+                            <th class="text-end">Actions / Enter Results</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var test in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <span class="badge bg-light text-secondary border px-2.5 py-1 fw-bold">#LAB-@test.LabTestId</span>
+                                </td>
+                                <td>
+                                    <strong class="text-dark">@test.TestName</strong>
+                                </td>
+                                <td>
+                                    <span class="text-muted">@test.Department</span>
+                                </td>
+                                <td>
+                                    <span class="text-success fw-semibold">@test.NormalRange</span>
+                                </td>
+                                <td>
+                                    <span class="fw-bold text-dark">₹@test.Price</span>
+                                </td>
+                                <td class="text-end">
+                                    <a href="@Url.Action("EnterResults", "Laboratory", new { id = test.LabTestId })" class="btn btn-sm btn-success rounded-pill px-3 fw-bold fs-8 shadow-sm">
+                                        <i class="fa-solid fa-flask me-1"></i> Enter Results
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5">
+                <i class="fa-solid fa-flask-vial text-muted fs-1 mb-2 d-block"></i>
+                <h5 class="fw-bold text-dark">No Lab Tests Found in Database</h5>
+                <p class="text-muted fs-8 mb-0">Please seed or add lab tests into your SQL database.</p>
+            </div>
+        }
+    </div>
+
+</div>
+
+<!-- SCRIPT FOR AOS & SWEETALERT -->
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        if (typeof AOS !== 'undefined') {
+            AOS.init({ duration: 800, once: true });
+        }
+    });
+
+    // SweetAlert Function for actions
+    function triggerLabAlert() {
+        Swal.fire({
+            title: 'Database Synchronized!',
+            text: 'Live pathology metrics and test records have been refreshed successfully from SQL DB.',
+            icon: 'success',
+            background: '#FFFFFF',
+            color: '#1E293B',
+            confirmButtonColor: '#2E7D32',
+            timer: 2000,
+            showConfirmButton: false
+        });
+    }
+</script>

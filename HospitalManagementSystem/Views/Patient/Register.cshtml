@@ -1,0 +1,396 @@
+﻿@model HospitalManagementSystem.Models.ViewModels.RegisterPatientViewModel
+
+@{
+    ViewData["Title"] = "Patient Self Registration - LifeCare";
+    Layout = "_Layout";
+}
+
+<!-- AOS Library for Animations -->
+<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+<!-- FontAwesome Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<style>
+    :root {
+        --deep-forest-night: #081C15;
+        --forest-dark: #0E2A1A;
+        --emerald-glow: #2E7D32;
+        --brand-green: #4CAF50;
+        --mint-light: #B2E0B2;
+        --mint-soft: #E8F5E9;
+        --bg-canvas: #F4FBF4;
+        --card-bg: #FFFFFF;
+        --text-main: #1E293B;
+        --text-muted: #475569;
+        --card-shadow: 0 15px 35px rgba(8, 28, 21, 0.08);
+        --radius-lg: 24px;
+        --radius-md: 14px;
+    }
+
+    body {
+        background-color: var(--bg-canvas) !important;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        color: var(--text-main);
+    }
+
+    .reg-main-wrapper {
+        min-height: 85vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 15px;
+    }
+
+    .reg-container-card {
+        background: var(--card-bg);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--card-shadow);
+        border: 1.5px solid #C8E6C9;
+        overflow: hidden;
+        width: 100%;
+        max-width: 1150px;
+    }
+
+    .reg-left-banner {
+        background: linear-gradient(135deg, var(--deep-forest-night), var(--forest-dark));
+        color: #FFFFFF;
+        padding: 45px 35px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .banner-title {
+        font-size: 2.1rem;
+        font-weight: 800;
+        line-height: 1.25;
+        color: #FFFFFF;
+    }
+
+        .banner-title span {
+            color: var(--brand-green);
+        }
+
+    .typewriter-text {
+        font-size: 1.1rem;
+        color: var(--mint-light);
+        font-style: italic;
+        margin-top: 10px;
+        min-height: 35px;
+    }
+
+    .banner-image-box {
+        text-align: center;
+        margin-top: 25px;
+    }
+
+        .banner-image-box img {
+            width: 100%;
+            max-width: 380px;
+            border-radius: 18px;
+            mix-blend-mode: multiply;
+        }
+
+    .reg-right-form {
+        padding: 40px;
+        background: #FFFFFF;
+    }
+
+    .form-heading h3 {
+        font-weight: 800;
+        color: var(--deep-forest-night);
+        font-size: 1.65rem;
+    }
+
+    .form-heading p {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+    }
+
+    .input-group-custom {
+        position: relative;
+        margin-bottom: 20px;
+    }
+
+        .input-group-custom .input-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--emerald-glow);
+            font-size: 1rem;
+            z-index: 10;
+        }
+
+        .input-group-custom .form-control,
+        .input-group-custom .form-select {
+            width: 100%;
+            padding: 12px 16px 12px 48px;
+            background: var(--bg-canvas);
+            border: 1.5px solid #D1E7D1;
+            border-radius: var(--radius-md);
+            font-size: 0.92rem;
+            color: var(--text-main);
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+            .input-group-custom .form-control:focus,
+            .input-group-custom .form-select:focus {
+                background: #FFFFFF;
+                border-color: var(--brand-green);
+                box-shadow: 0 0 0 4px rgba(76, 175, 80, 0.15);
+                outline: none;
+            }
+
+    .form-label-custom {
+        font-weight: 700;
+        font-size: 0.85rem;
+        color: var(--forest-dark);
+        margin-bottom: 6px;
+        display: block;
+    }
+
+    .btn-register-action {
+        background: linear-gradient(135deg, var(--emerald-glow), var(--forest-dark));
+        color: #FFFFFF;
+        border: none;
+        width: 100%;
+        padding: 13px;
+        border-radius: 30px;
+        font-weight: 800;
+        font-size: 1rem;
+        box-shadow: 0 10px 25px rgba(46, 125, 50, 0.3);
+        transition: all 0.3s ease;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+        .btn-register-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(46, 125, 50, 0.45);
+            color: #FFFFFF;
+        }
+
+    .login-redirect-text {
+        text-align: center;
+        margin-top: 18px;
+        font-size: 0.88rem;
+        color: var(--text-muted);
+    }
+
+        .login-redirect-text a {
+            color: var(--emerald-glow);
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+            .login-redirect-text a:hover {
+                text-decoration: underline;
+            }
+</style>
+
+<div class="reg-main-wrapper container">
+    <div class="reg-container-card row g-0" data-aos="zoom-in" data-aos-duration="800">
+
+        <!-- Left Banner Side -->
+        <div class="col-lg-5 reg-left-banner">
+            <div>
+                <div class="badge-triage-light mb-3" style="background: rgba(255,255,255,0.1); border: 1px solid var(--brand-green); color: var(--mint-light); padding: 5px 14px; border-radius: 20px; font-size: 0.78rem; display:inline-block;">
+                    <i class="fa-solid fa-shield-heart me-1"></i> LifeCare Secure Portal
+                </div>
+                <h2 class="banner-title">Start Your Healing Journey With Us.</h2>
+                <div class="typewriter-text">Instant OPD Tokens & Digital Health Records...</div>
+            </div>
+
+            <div class="banner-image-box">
+                <img src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=600&q=80" alt="Doctor Registration">
+            </div>
+
+            <div class="mt-3 text-center" style="font-size: 0.8rem; color: var(--mint-light);">
+                <i class="fa-solid fa-lock text-success me-1"></i> 256-bit Encrypted Patient Data Protection
+            </div>
+        </div>
+
+        <!-- Right Form Side -->
+        <div class="col-lg-7 reg-right-form">
+            <div class="form-heading mb-4">
+                <h3>Patient Self-Registration</h3>
+                <p>Fill in your details below to generate your unique UHID & access portal.</p>
+            </div>
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="alert alert-danger py-2 px-3 mb-3" style="font-size: 0.85rem; border-radius: 10px;">
+                    <i class="fa-solid fa-triangle-exclamation me-1"></i> Please check the form errors and try again.
+                    <div asp-validation-summary="All" class="text-danger mt-1" style="font-size: 0.8rem;"></div>
+                </div>
+            }
+
+            <form asp-controller="Account" asp-action="Register" method="post" id="patientRegForm" autocomplete="off">
+                @Html.AntiForgeryToken()
+
+                <div class="row">
+                    <!-- Full Name -->
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label-custom">Full Name</label>
+                            <div class="input-group-custom">
+                                <i class="fa-solid fa-user input-icon"></i>
+                                <input asp-for="FullName" class="form-control" placeholder="Enter full name" required />
+                            </div>
+                            <span asp-validation-for="FullName" class="text-danger" style="font-size: 0.75rem;"></span>
+                        </div>
+                    </div>
+
+                    <!-- Username -->
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label-custom">Username</label>
+                            <div class="input-group-custom">
+                                <i class="fa-solid fa-at input-icon"></i>
+                                <input asp-for="Username" class="form-control" placeholder="Choose username" required />
+                            </div>
+                            <span asp-validation-for="Username" class="text-danger d-block" style="font-size: 0.75rem;"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <!-- Email -->
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label-custom">Email Address</label>
+                            <div class="input-group-custom">
+                                <i class="fa-solid fa-envelope input-icon"></i>
+                                <input asp-for="Email" type="email" class="form-control" placeholder="name@example.com" required />
+                            </div>
+                            <span asp-validation-for="Email" class="text-danger" style="font-size: 0.75rem;"></span>
+                        </div>
+                    </div>
+
+                    <!-- Mobile Number -->
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label-custom">Mobile Number</label>
+                            <div class="input-group-custom">
+                                <i class="fa-solid fa-phone input-icon"></i>
+                                <input asp-for="Mobile" class="form-control" placeholder="10-digit mobile no." required />
+                            </div>
+                            <span asp-validation-for="Mobile" class="text-danger" style="font-size: 0.75rem;"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <!-- Age -->
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label class="form-label-custom">Age</label>
+                            <div class="input-group-custom">
+                                <i class="fa-solid fa-calendar-days input-icon"></i>
+                                <input asp-for="Age" type="number" class="form-control" placeholder="Age" required />
+                            </div>
+                            <span asp-validation-for="Age" class="text-danger" style="font-size: 0.75rem;"></span>
+                        </div>
+                    </div>
+
+                    <!-- Gender -->
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label class="form-label-custom">Gender</label>
+                            <div class="input-group-custom">
+                                <i class="fa-solid fa-venus-mars input-icon"></i>
+                                <select asp-for="Gender" class="form-select" required>
+                                    <option value="">Select</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <span asp-validation-for="Gender" class="text-danger" style="font-size: 0.75rem;"></span>
+                        </div>
+                    </div>
+
+                    <!-- Password with Eye Toggle -->
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label class="form-label-custom">Password</label>
+                            <div class="input-group-custom">
+                                <i class="fa-solid fa-lock input-icon"></i>
+                                <input asp-for="Password" type="password" class="form-control" id="passwordField" placeholder="••••••••" style="padding-right: 45px;" required />
+                                <i class="fa-solid fa-eye" id="togglePassword" style="position: absolute; right: 16px; top: 50%; transform: translateY(-50%); cursor: pointer; color: var(--text-muted); z-index: 15;"></i>
+                            </div>
+                            <span asp-validation-for="Password" class="text-danger" style="font-size: 0.75rem;"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Address -->
+                <div class="mb-4">
+                    <label class="form-label-custom">Residential Address</label>
+                    <div class="input-group-custom">
+                        <i class="fa-solid fa-location-dot input-icon" style="top: 25px;"></i>
+                        <textarea asp-for="Address" class="form-control" rows="2" placeholder="Enter complete residential address..." style="padding-top: 12px; height: auto;" required></textarea>
+                    </div>
+                    <span asp-validation-for="Address" class="text-danger" style="font-size: 0.75rem;"></span>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="btn-register-action" id="submitRegBtn">
+                    <i class="fa-solid fa-user-plus"></i> Complete Registration & Generate UHID
+                </button>
+
+                <div class="login-redirect-text">
+                    Already registered? <a asp-controller="Account" asp-action="SignIn">Sign in to your account</a>
+                </div>
+            </form>
+        </div>
+
+    </div>
+</div>
+
+<!-- AOS Script Integration -->
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        if (typeof AOS !== 'undefined') {
+            AOS.init();
+        }
+
+        const togglePassword = document.querySelector("#togglePassword");
+        const passwordField = document.querySelector("#passwordField");
+
+        if (togglePassword && passwordField) {
+            togglePassword.addEventListener("click", function () {
+                const type = passwordField.getAttribute("type") === "password" ? "text" : "password";
+                passwordField.setAttribute("type", type);
+                this.classList.toggle("fa-eye");
+                this.classList.toggle("fa-eye-slash");
+            });
+        }
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+                <text>
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Registration Successful!',
+                        text: '@TempData["SuccessMessage"]',
+                        confirmButtonColor: '#2E7D32'
+                    }).then(() => {
+                        window.location.href = '@Url.Action("SignIn", "Account")';
+                    });
+                }
+                </text>
+        }
+    });
+</script>

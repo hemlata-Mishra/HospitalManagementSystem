@@ -1,0 +1,304 @@
+﻿@model IEnumerable<HospitalManagementSystem.Models.User>
+
+@{
+    ViewData["Title"] = "Roles & Security Access Control - LifeCare HMS";
+    Layout = "_Layout";
+}
+
+<!-- FontAwesome & Google Fonts -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<!-- AOS Animation Library CSS -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
+
+<style>
+    :root {
+        --brand-green: #2E7D32;
+        --brand-dark: #1B5E20;
+        --accent-mint: #E8F5E9;
+        --bg-canvas: #F8FAF9;
+        --card-bg: #FFFFFF;
+        --text-main: #1E293B;
+        --text-muted: #64748B;
+        --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
+        --radius-lg: 20px;
+        --radius-md: 14px;
+    }
+
+    body {
+        background-color: var(--bg-canvas) !important;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        color: var(--text-main);
+    }
+
+    /* Clean Minimalist Header */
+    .roles-header-clean {
+        background: #FFFFFF;
+        border-radius: var(--radius-lg);
+        padding: 25px 30px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+        border: 1px solid #E2E8F0;
+        margin-bottom: 25px;
+    }
+
+    .stat-pill {
+        background: var(--accent-mint);
+        border: 1px solid #C8E6C9;
+        padding: 8px 16px;
+        border-radius: 12px;
+        text-align: center;
+        min-width: 100px;
+    }
+
+    /* Modern Table Card Container */
+    .roles-table-card {
+        background: var(--card-bg);
+        border-radius: var(--radius-lg);
+        border: 1px solid #E2E8F0;
+        box-shadow: var(--card-shadow);
+        overflow: hidden;
+    }
+
+    .table th {
+        background-color: #F8FAF9;
+        color: var(--text-main);
+        font-weight: 700;
+        border-bottom: 2px solid #E2E8F0;
+        padding: 16px 20px;
+        font-size: 0.82rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .table td {
+        padding: 16px 20px;
+        vertical-align: middle;
+        font-size: 0.9rem;
+        border-bottom: 1px solid #F1F5F9;
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: #F4FBF4;
+        transition: background-color 0.2s ease;
+    }
+
+    /* Role Color-Coded Badges */
+    .badge-admin {
+        background: #E8F5E9;
+        color: #2E7D32;
+        border: 1px solid #C8E6C9;
+    }
+
+    .badge-doctor {
+        background: #E3F2FD;
+        color: #1565C0;
+        border: 1px solid #BBDEFB;
+    }
+
+    .badge-nurse {
+        background: #E0F2F1;
+        color: #00695C;
+        border: 1px solid #B2DFDB;
+    }
+
+    .badge-patient {
+        background: #FFF3E0;
+        color: #E65100;
+        border: 1px solid #FFE0B2;
+    }
+
+    .badge-default {
+        background: #F1F5F9;
+        color: #475569;
+        border: 1px solid #E2E8F0;
+    }
+
+    /* Typewriter Cursor */
+    .typewriter-text {
+        border-right: 2px solid var(--brand-green);
+        white-space: nowrap;
+        animation: blink 0.75s step-end infinite;
+    }
+
+    @@keyframes blink {
+        from, to {
+            border-color: transparent
+        }
+
+        50% {
+            border-color: var(--brand-green);
+        }
+    }
+</style>
+
+<div class="container py-4">
+    <!-- Header Section -->
+    <div class="roles-header-clean d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-4" data-aos="fade-down" data-aos-duration="700">
+        <div>
+            <div class="mb-2" style="background: var(--accent-mint); color: var(--brand-green); padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; display:inline-block; font-weight: 700; border: 1px solid #C8E6C9;">
+                <i class="fa-solid fa-shield-halved me-1"></i> Security & Access Control Center
+            </div>
+            <h2 class="fw-extrabold text-dark mb-1" style="font-size: 1.8rem;">Manage System Roles & Permissions</h2>
+            <p class="text-muted mb-0 fs-8 typewriter-text" id="typewriterSub">Supervise user authentication levels, role assignments and security privileges.</p>
+        </div>
+
+        <!-- Live Stat Counters -->
+        <div class="d-flex gap-3 flex-wrap">
+            <div class="stat-pill">
+                <small class="text-muted d-block fs-9 text-uppercase fw-bold">Total Accounts</small>
+                <h4 class="fw-bold text-dark mb-0">@(Model != null ? Model.Count() : 0)</h4>
+            </div>
+            <div class="stat-pill" style="background: #E8F5E9; border-color: #A5D6A7;">
+                <small class="text-success d-block fs-9 text-uppercase fw-bold">Security</small>
+                <h4 class="fw-bold text-success mb-0">Secure</h4>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search Bar Toolbar -->
+    <div class="row g-3 align-items-center mb-4" data-aos="fade-up" data-aos-duration="800">
+        <div class="col-md-6">
+            <div class="input-group shadow-sm bg-white rounded-pill overflow-hidden border border-secondary-subtle">
+                <span class="input-group-text bg-white border-0 text-success ps-3"><i class="fa-solid fa-magnifying-glass"></i></span>
+                <input type="text" id="roleSearchInput" class="form-control border-0 py-2.5 fs-8 shadow-none" placeholder="Search by Full Name, Username or Role..." onkeyup="searchRoles()" />
+            </div>
+        </div>
+        <div class="col-md-6 text-md-end">
+            <a href="@Url.Action("Index", "Admin")" class="btn btn-outline-success rounded-pill px-4 py-2 fw-bold fs-8 shadow-sm bg-white">
+                <i class="fa-solid fa-arrow-left me-1"></i> Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Roles & Users Table Card -->
+    <div class="roles-table-card" data-aos="fade-up" data-aos-duration="900">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle" id="rolesTable">
+                <thead>
+                    <tr>
+                        <th>User Profile</th>
+                        <th>Username</th>
+                        <th>Contact Email / Mobile</th>
+                        <th>Assigned Role</th>
+                        <th>Account Status</th>
+                        <th class="text-center">Security Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var user in Model)
+                        {
+                            string roleName = user.Role != null ? user.Role.RoleName : "Standard User";
+                            string badgeClass = "badge-default";
+
+                            if (roleName.Contains("Admin")) badgeClass = "badge-admin";
+                            else if (roleName.Contains("Doctor")) badgeClass = "badge-doctor";
+                            else if (roleName.Contains("Nurse")) badgeClass = "badge-nurse";
+                            else if (roleName.Contains("Patient")) badgeClass = "badge-patient";
+
+                            <tr class="role-row" data-text="@user.FullName @user.Username @user.Email @roleName">
+                                <td>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="bg-success text-white fw-bold rounded-circle d-flex align-items-center justify-content-center shadow-sm" style="width: 36px; height: 36px; font-size: 0.85rem;">
+                                            @(!string.IsNullOrEmpty(user.FullName) ? user.FullName.Substring(0, 1).ToUpper() : "U")
+                                        </div>
+                                        <div>
+                                            <h6 class="fw-bold text-dark mb-0">@user.FullName</h6>
+                                            <small class="text-muted">ID: #USR-@user.UserId</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="fw-semibold text-secondary">@@@user.Username</span>
+                                </td>
+                                <td>
+                                    <div class="text-dark fw-medium fs-9"><i class="fa-regular fa-envelope text-success me-1"></i> @user.Email</div>
+                                    <div class="text-muted fs-9"><i class="fa-solid fa-phone text-success me-1"></i> @(string.IsNullOrEmpty(user.Mobile) ? "N/A" : user.Mobile)</div>
+                                </td>
+                                <td>
+                                    <span class="badge px-3 py-1.5 rounded-pill fw-bold fs-8 shadow-sm @badgeClass">
+                                        <i class="fa-solid fa-shield me-1"></i> @roleName
+                                    </span>
+                                </td>
+                                <td>
+                                    @if (user.IsActive)
+                                    {
+                                        <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-1.5 rounded-pill fw-bold fs-8">
+                                            <i class="fa-solid fa-circle fs-9 me-1"></i> Active
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 px-3 py-1.5 rounded-pill fw-bold fs-8">
+                                            <i class="fa-solid fa-circle fs-9 me-1"></i> Inactive
+                                        </span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    <div class="d-flex justify-content-center gap-2">
+                                        <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3 fw-bold fs-9 shadow-sm" onclick="alert('Manage permissions modal for user #@user.UserId')">
+                                            <i class="fa-solid fa-sliders me-1"></i> Permissions
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-5">
+                                <div class="fs-1 text-muted mb-2"><i class="fa-solid fa-users-slash text-warning"></i></div>
+                                <h4 class="fw-bold text-dark">No System Users Found</h4>
+                                <p class="text-muted fs-8 mb-0">No registered user accounts are currently available in the database.</p>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- AOS Animation Library JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        AOS.init({ once: true, offset: 50 });
+
+        // Typewriter Effect
+        const text = "Supervise user authentication levels, role assignments and security privileges.";
+        let i = 0;
+        const speed = 30;
+        const subElement = document.getElementById("typewriterSub");
+        if(subElement) {
+            subElement.innerHTML = "";
+            function typeWriter() {
+                if (i < text.length) {
+                    subElement.innerHTML += text.charAt(i);
+                    i++;
+                    setTimeout(typeWriter, speed);
+                }
+            }
+            setTimeout(typeWriter, 300);
+        }
+    });
+
+    // Real-time Search Filter for Users/Roles
+    function searchRoles() {
+        const searchText = document.getElementById('roleSearchInput').value.toLowerCase();
+        const rows = document.querySelectorAll('.role-row');
+
+        rows.forEach(row => {
+            const rowText = row.getAttribute('data-text').toLowerCase();
+            if (rowText.includes(searchText)) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    }
+</script>

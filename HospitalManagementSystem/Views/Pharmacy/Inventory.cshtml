@@ -1,0 +1,175 @@
+﻿@model IEnumerable<HospitalManagementSystem.Models.Medicine>
+
+@{
+    ViewData["Title"] = "Inventory Stock Directory - LifeCare HMS";
+    Layout = "_Layout";
+}
+
+<!-- FontAwesome, Google Fonts, AOS & SweetAlert2 -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<style>
+    :root {
+        --brand-green: #2E7D32;
+        --brand-dark: #1B5E20;
+        --accent-mint: #E8F5E9;
+        --bg-canvas: #F8FAF9;
+        --card-bg: #FFFFFF;
+        --text-main: #1E293B;
+        --text-muted: #64748B;
+        --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+        --radius-lg: 20px;
+    }
+
+    body {
+        background-color: var(--bg-canvas) !important;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        color: var(--text-main);
+    }
+
+    /* Clean Minimal Header */
+    .inventory-clean-header {
+        background: #FFFFFF;
+        border-radius: var(--radius-lg);
+        padding: 25px 30px;
+        box-shadow: var(--card-shadow);
+        border: 1px solid #E2E8F0;
+        margin-bottom: 25px;
+    }
+
+    .card-custom {
+        background: var(--card-bg);
+        border-radius: var(--radius-lg);
+        border: 1px solid #E2E8F0;
+        box-shadow: var(--card-shadow);
+        padding: 25px;
+        margin-bottom: 25px;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+        .card-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 35px rgba(46, 125, 50, 0.08);
+        }
+
+    .info-badge {
+        background: var(--accent-mint);
+        color: var(--brand-green);
+        border: 1px solid #C8E6C9;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 700;
+    }
+</style>
+
+<div class="container-fluid px-4 py-4">
+
+    <!-- Clean Header Section -->
+    <div class="inventory-clean-header d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3" data-aos="fade-down" data-aos-duration="700">
+        <div>
+            <div class="mb-2" style="background: var(--accent-mint); color: var(--brand-green); padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; display:inline-block; font-weight: 700; border: 1px solid #C8E6C9;">
+                <i class="fa-solid fa-boxes-stacked me-1"></i> Stock Ledger Register
+            </div>
+            <h2 class="fw-extrabold text-dark mb-1" style="font-size: 1.8rem;">
+                Medicine Inventory <span class="text-success">Stock Directory</span>
+            </h2>
+            <p class="text-muted mb-0 fs-8">Real-time database records of available batch units, pricing, and manufacturing details.</p>
+        </div>
+
+        <div class="d-flex gap-2">
+            <a asp-controller="Pharmacy" asp-action="AddMedicine" class="btn btn-success rounded-pill px-4 py-2.5 fw-bold fs-8 shadow-sm text-white" style="background: var(--brand-green); border: none;">
+                <i class="fa-solid fa-plus me-1"></i> Add New Medicine
+            </a>
+            <a asp-controller="Pharmacy" asp-action="Index" class="btn btn-outline-success rounded-pill px-4 py-2.5 fw-bold fs-8 shadow-sm bg-white border-2">
+                <i class="fa-solid fa-arrow-left me-1"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Inventory Table Card -->
+    <div class="card-custom" data-aos="fade-up" data-aos-duration="850">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h5 class="fw-bold text-dark mb-0 fs-8"><i class="fa-solid fa-table-list text-success me-2"></i> Master Medicine Stock List</h5>
+            <span class="info-badge">
+                Total Catalog Records: @(Model != null ? Model.Count() : 0)
+            </span>
+        </div>
+
+        @if (Model != null && Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle fs-8">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="py-3">Medicine ID</th>
+                            <th class="py-3">Medicine Name</th>
+                            <th class="py-3">Category</th>
+                            <th class="py-3">Manufacturer</th>
+                            <th class="py-3">Unit Price</th>
+                            <th class="py-3">Available Stock</th>
+                            <th class="py-3 text-center">Stock Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var med in Model)
+                        {
+                            <tr>
+                                <td class="fw-bold text-success">#@med.MedicineId</td>
+                                <td class="fw-bold text-dark"><i class="fa-solid fa-pills text-muted me-1"></i> @med.Name</td>
+                                <td><span class="text-muted">@med.Category</span></td>
+                                <td><span class="text-muted">@(string.IsNullOrEmpty(med.Manufacturer) ? "N/A" : med.Manufacturer)</span></td>
+                                <td class="fw-bold text-dark">₹@med.UnitPrice</td>
+                                <td>
+                                    <span class="fw-bold @(med.StockQuantity < 10 ? "text-danger" : "text-success")">
+                                        @med.StockQuantity Units
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    @if (med.StockQuantity > 10)
+                                    {
+                                        <span class="badge px-3 py-2 rounded-pill fw-bold" style="font-size: 0.75rem; background-color: #E8F5E9; color: #2E7D32; border: 1px solid #C8E6C9;">
+                                            <i class="fa-solid fa-circle-check me-1"></i> In Stock
+                                        </span>
+                                    }
+                                    else if (med.StockQuantity > 0)
+                                    {
+                                        <span class="badge px-3 py-2 rounded-pill fw-bold" style="font-size: 0.75rem; background-color: #FFF8E1; color: #F57F17; border: 1px solid #FFE082;">
+                                            <i class="fa-solid fa-triangle-exclamation me-1"></i> Low Stock
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge px-3 py-2 rounded-pill fw-bold" style="font-size: 0.75rem; background-color: #FFEBEE; color: #C62828; border: 1px solid #FFCDD2;">
+                                            <i class="fa-solid fa-circle-xmark me-1"></i> Out of Stock
+                                        </span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5 text-muted">
+                <i class="fa-solid fa-boxes-stacked fs-1 mb-2 text-success opacity-50"></i>
+                <h5 class="fw-bold text-dark mt-2">Inventory is Currently Empty</h5>
+                <p class="fs-8 mb-0">No medicine records were found in the database stock registry.</p>
+            </div>
+        }
+    </div>
+
+</div>
+
+<!-- AOS Script -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        AOS.init({ once: true, offset: 50 });
+    });
+</script>

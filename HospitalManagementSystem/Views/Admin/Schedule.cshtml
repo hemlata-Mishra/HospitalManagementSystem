@@ -1,0 +1,346 @@
+﻿@model IEnumerable<HospitalManagementSystem.Models.Appointment>
+
+@{
+    ViewData["Title"] = "OPD Appointments Control Center - LifeCare HMS";
+    Layout = "_Layout";
+}
+
+<!-- FontAwesome & Google Fonts -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<!-- AOS Animation Library CSS -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
+
+<!-- SweetAlert2 CSS -->
+<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+
+<style>
+    :root {
+        --brand-green: #2E7D32;
+        --brand-dark: #1B5E20;
+        --accent-mint: #E8F5E9;
+        --bg-canvas: #F8FAF9;
+        --card-bg: #FFFFFF;
+        --text-main: #1E293B;
+        --text-muted: #64748B;
+        --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
+        --radius-lg: 20px;
+        --radius-md: 14px;
+    }
+
+    body {
+        background-color: var(--bg-canvas) !important;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        color: var(--text-main);
+    }
+
+    /* Clean Minimalist Header (No Green/Dark Box) */
+    .schedule-header-clean {
+        background: #FFFFFF;
+        border-radius: var(--radius-lg);
+        padding: 25px 30px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+        border: 1px solid #E2E8F0;
+        margin-bottom: 25px;
+    }
+
+    .stat-pill {
+        background: var(--accent-mint);
+        border: 1px solid #C8E6C9;
+        padding: 8px 16px;
+        border-radius: 12px;
+        text-align: center;
+        min-width: 100px;
+    }
+
+    /* Modern Clean Table Container */
+    .schedule-table-card {
+        background: var(--card-bg);
+        border-radius: var(--radius-lg);
+        border: 1px solid #E2E8F0;
+        box-shadow: var(--card-shadow);
+        overflow: hidden;
+    }
+
+    .table th {
+        background-color: #F8FAF9;
+        color: var(--text-main);
+        font-weight: 700;
+        border-bottom: 2px solid #E2E8F0;
+        padding: 16px 20px;
+        font-size: 0.82rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .table td {
+        padding: 16px 20px;
+        vertical-align: middle;
+        font-size: 0.9rem;
+        border-bottom: 1px solid #F1F5F9;
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: #F4FBF4;
+        transition: background-color 0.2s ease;
+    }
+
+    /* Typewriter Cursor */
+    .typewriter-text {
+        border-right: 2px solid var(--brand-green);
+        white-space: nowrap;
+        animation: blink 0.75s step-end infinite;
+    }
+
+    @@keyframes blink {
+        from, to {
+            border-color: transparent
+        }
+
+        50% {
+            border-color: var(--brand-green);
+        }
+    }
+</style>
+
+<div class="container py-4">
+    <!-- Clean Minimalist Header (Matching Bed Management & Staff Style) -->
+    <div class="schedule-header-clean d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-4" data-aos="fade-down" data-aos-duration="700">
+        <div>
+            <div class="mb-2" style="background: var(--accent-mint); color: var(--brand-green); padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; display:inline-block; font-weight: 700; border: 1px solid #C8E6C9;">
+                <i class="fa-solid fa-calendar-check me-1"></i> Admin OPD Control Center
+            </div>
+            <h2 class="fw-extrabold text-dark mb-1" style="font-size: 1.8rem;">Patient OPD Appointments Schedule</h2>
+            <p class="text-muted mb-0 fs-8 typewriter-text" id="typewriterSub">Real-time supervision of token queues, doctor rotations & appointment statuses.</p>
+        </div>
+
+        <!-- Live Stat Counters -->
+        <div class="d-flex gap-3 flex-wrap">
+            <div class="stat-pill">
+                <small class="text-muted d-block fs-9 text-uppercase fw-bold">Total Bookings</small>
+                <h4 class="fw-bold text-dark mb-0">@(Model != null ? Model.Count() : 0)</h4>
+            </div>
+            <div class="stat-pill" style="background: #E8F5E9; border-color: #A5D6A7;">
+                <small class="text-success d-block fs-9 text-uppercase fw-bold">Active Desk</small>
+                <h4 class="fw-bold text-success mb-0">Live</h4>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search Bar & Filter Tabs Toolbar -->
+    <div class="row g-3 align-items-center mb-4" data-aos="fade-up" data-aos-duration="800">
+        <div class="col-md-6">
+            <div class="input-group shadow-sm bg-white rounded-pill overflow-hidden border border-secondary-subtle">
+                <span class="input-group-text bg-white border-0 text-success ps-3"><i class="fa-solid fa-magnifying-glass"></i></span>
+                <input type="text" id="appointmentSearchInput" class="form-control border-0 py-2.5 fs-8 shadow-none" placeholder="Search by Token Number, Patient ID or Status..." onkeyup="filterAppointments()" />
+            </div>
+        </div>
+        <div class="col-md-6 text-md-end">
+            <div class="d-inline-flex align-items-center gap-2">
+                <div class="btn-group shadow-sm rounded-pill bg-white p-1 border border-secondary-subtle" role="group">
+                    <button type="button" class="btn btn-sm btn-success fw-bold rounded-pill px-3 active-filter" onclick="setStatusFilter('All', this)">All</button>
+                    <button type="button" class="btn btn-sm btn-outline-success fw-bold rounded-pill px-3 text-dark border-0" onclick="setStatusFilter('Confirmed', this)">Confirmed</button>
+                    <button type="button" class="btn btn-sm btn-outline-success fw-bold rounded-pill px-3 text-dark border-0" onclick="setStatusFilter('Pending', this)">Pending</button>
+                </div>
+                <a href="@Url.Action("Index", "Admin")" class="btn btn-outline-success rounded-pill px-4 py-2 fw-bold fs-8 shadow-sm bg-white">
+                    <i class="fa-solid fa-arrow-left me-1"></i> Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enhanced Table Card -->
+    <div class="schedule-table-card" data-aos="fade-up" data-aos-duration="900">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle" id="appointmentTable">
+                <thead>
+                    <tr>
+                        <th>Token Number</th>
+                        <th>Patient ID</th>
+                        <th>Doctor ID</th>
+                        <th>Appointment Date & Time</th>
+                        <th>Current Status</th>
+                        <th class="text-center">Management Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            string badgeStyle = item.Status == "Confirmed"
+                            ? "background: #E8F5E9; color: #2E7D32; border: 1px solid #C8E6C9;"
+                            : "background: #FFF3E0; color: #E65100; border: 1px solid #FFE0B2;";
+
+                            <tr class="appointment-row" id="row-@item.AppointmentId" data-status="@item.Status" data-text="@item.TokenNumber @item.PatientId @item.DoctorId @item.Status">
+                                <td>
+                                    <span class="fw-bold text-dark px-3 py-1.5 rounded-3 bg-light border shadow-sm">
+                                        <i class="fa-solid fa-ticket text-success me-1"></i> @item.TokenNumber
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-secondary border px-2.5 py-1 fw-bold">#PAT-@item.PatientId</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-secondary border px-2.5 py-1 fw-bold">#DOC-@item.DoctorId</span>
+                                </td>
+                                <td>
+                                    <span class="fw-semibold text-dark">
+                                        <i class="fa-regular fa-clock text-success me-1"></i> @item.AppointmentDate.ToString("dd MMM yyyy, hh:mm tt")
+                                    </span>
+                                </td>
+                                <td>
+                                    <span id="badge-@item.AppointmentId" class="badge px-3 py-1.5 rounded-pill fw-bold fs-8 shadow-sm" style="@badgeStyle">
+                                        <i class="fa-solid fa-circle fs-9 me-1"></i> @item.Status
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    <div class="d-flex justify-content-center gap-2">
+                                        <button type="button" onclick="updateStatus(@item.AppointmentId, 'Confirmed', '@item.TokenNumber')" class="btn btn-outline-success btn-sm rounded-pill px-3 fw-bold fs-9 shadow-sm">
+                                            <i class="fa-solid fa-check me-1"></i> Confirm
+                                        </button>
+                                        <button type="button" onclick="updateStatus(@item.AppointmentId, 'Cancelled', '@item.TokenNumber')" class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-bold fs-9 shadow-sm">
+                                            <i class="fa-solid fa-xmark me-1"></i> Cancel
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-5">
+                                <div class="fs-1 text-muted mb-2"><i class="fa-solid fa-calendar-xmark text-warning"></i></div>
+                                <h4 class="fw-bold text-dark">No OPD Appointments Found</h4>
+                                <p class="text-muted fs-8 mb-0">No patient bookings have been registered in the database yet.</p>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- AOS Animation Library JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+<!-- SweetAlert2 JS -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        AOS.init({ once: true, offset: 50 });
+
+        // Typewriter Effect
+        const text = "Real-time supervision of token queues, doctor rotations & appointment statuses.";
+        let i = 0;
+        const speed = 30;
+        const subElement = document.getElementById("typewriterSub");
+        if(subElement) {
+            subElement.innerHTML = "";
+            function typeWriter() {
+                if (i < text.length) {
+                    subElement.innerHTML += text.charAt(i);
+                    i++;
+                    setTimeout(typeWriter, speed);
+                }
+            }
+            setTimeout(typeWriter, 300);
+        }
+    });
+
+    let currentStatusFilter = 'All';
+
+    function setStatusFilter(status, btnElement) {
+        currentStatusFilter = status;
+
+        document.querySelectorAll('.btn-group .btn').forEach(btn => {
+            btn.classList.remove('btn-success', 'text-white', 'active-filter');
+            btn.classList.add('btn-outline-success', 'text-dark');
+        });
+        btnElement.classList.remove('btn-outline-success', 'text-dark');
+        btnElement.classList.add('btn-success', 'text-white', 'active-filter');
+
+        filterAppointments();
+    }
+
+    function filterAppointments() {
+        const searchText = document.getElementById('appointmentSearchInput').value.toLowerCase();
+        const rows = document.querySelectorAll('.appointment-row');
+
+        rows.forEach(row => {
+            const rowStatus = row.getAttribute('data-status');
+            const rowText = row.getAttribute('data-text').toLowerCase();
+
+            const matchesStatus = (currentStatusFilter === 'All' || rowStatus.toLowerCase() === currentStatusFilter.toLowerCase());
+            const matchesSearch = rowText.includes(searchText);
+
+            if (matchesStatus && matchesSearch) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    }
+
+    // Real AJAX Database Status Update with SweetAlert2
+    function updateStatus(appointmentId, newStatus, tokenNumber) {
+        const isConfirm = newStatus === 'Confirmed';
+        Swal.fire({
+            title: `${newStatus} Token #${tokenNumber}?`,
+            text: `Are you sure you want to mark this OPD appointment as ${newStatus.toLowerCase()}?`,
+            icon: isConfirm ? 'question' : 'warning',
+            showCancelButton: true,
+            confirmButtonColor: isConfirm ? '#2E7D32' : '#d33',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: `Yes, ${newStatus} it!`,
+            background: '#F8FAF9'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                fetch('/Admin/UpdateAppointmentStatus', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: `id=${appointmentId}&status=${newStatus}`
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        const row = document.getElementById(`row-${appointmentId}`);
+                        const badge = document.getElementById(`badge-${appointmentId}`);
+
+                        row.setAttribute('data-status', newStatus);
+
+                        if (newStatus === 'Confirmed') {
+                            badge.style.background = '#E8F5E9';
+                            badge.style.color = '#2E7D32';
+                            badge.style.border = '1px solid #C8E6C9';
+                        } else {
+                            badge.style.background = '#FFEBEE';
+                            badge.style.color = '#C62828';
+                            badge.style.border = '1px solid #FFCDD2';
+                        }
+                        badge.innerHTML = `<i class="fa-solid fa-circle fs-9 me-1"></i> ${newStatus}`;
+
+                        Swal.fire({
+                            title: 'Successfully Updated!',
+                            text: data.message,
+                            icon: 'success',
+                            timer: 1500,
+                            showConfirmButton: false,
+                            background: '#F8FAF9'
+                        });
+                    } else {
+                        Swal.fire('Error!', data.message, 'error');
+                    }
+                })
+                .catch(error => {
+                    Swal.fire('Error!', 'Something went wrong on the server.', 'error');
+                });
+            }
+        });
+    }
+</script>
